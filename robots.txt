@@ -25,4 +25,4 @@ User-agent: Googlebot
 Allow: /
 
 # Sitemap
-Sitemap: https://malaaz-plum.vercel.app/sitemap.xml
+Sitemap: https://www.malaaz.app/sitemap.xml
