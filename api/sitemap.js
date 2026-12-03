@@ -95,11 +95,14 @@ function makeEntry({
 function splitProviderAreas(areasField) {
   if (!areasField) return [];
 
-  return Array.isArray(areasField)
-    ? areasField
-    : String(areasField).split(',');
-}
+  if (Array.isArray(areasField)) {
+    return areasField.flatMap(area =>
+      String(area ?? '').split(/[,،]/)
+    );
+  }
 
+  return String(areasField).split(/[,،]/);
+}
 function servesArea(provider, areaName) {
   const target = normalizeArabic(areaName);
 
