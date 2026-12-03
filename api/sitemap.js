@@ -137,7 +137,7 @@ async function fetchAllPages(url, headers, queryName) {
       const errorDetails = await response.text();
 
       const message = [
-        `Supabase request failed`,
+        'Supabase request failed',
         `Query: ${queryName}`,
         `Status: ${response.status}`,
         `Details: ${errorDetails}`
@@ -189,20 +189,20 @@ module.exports = async function handler(req, res) {
       '&status=eq.published&order=id.asc';
 
     const areasUrl =
-  `${SUPABASE_URL}/rest/v1/coverage_areas` +
-  '?select=name,created_at' +
-  '&is_active=eq.true&order=name.asc';
+      `${SUPABASE_URL}/rest/v1/coverage_areas` +
+      '?select=name,created_at' +
+      '&is_active=eq.true&order=name.asc';
 
     const providersUrl =
       `${SUPABASE_URL}/rest/v1/providers` +
-      '?select=id,service_type,areas,updated_at' +
+      '?select=id,service_type,areas,created_at' +
       '&status=eq.active&order=id.asc';
 
     const [posts, areas, providers] = await Promise.all([
-  fetchAllPages(postsUrl, headers, 'blog_posts'),
-  fetchAllPages(areasUrl, headers, 'coverage_areas'),
-  fetchAllPages(providersUrl, headers, 'providers')
-]);
+      fetchAllPages(postsUrl, headers, 'blog_posts'),
+      fetchAllPages(areasUrl, headers, 'coverage_areas'),
+      fetchAllPages(providersUrl, headers, 'providers')
+    ]);
 
     const activeProviders = providers.filter(provider =>
       provider.service_type &&
@@ -230,7 +230,7 @@ module.exports = async function handler(req, res) {
     );
 
     const latestProviderDate = getLatestDate(
-      activeProviders.map(provider => provider.updated_at)
+      activeProviders.map(provider => provider.created_at)
     );
 
     const staticPages = [
@@ -290,7 +290,7 @@ module.exports = async function handler(req, res) {
       addUrl({
         loc: buildUrl(BASE_URL, [service.slug]),
         lastmod: getLatestDate(
-          matchingProviders.map(provider => provider.updated_at)
+          matchingProviders.map(provider => provider.created_at)
         ),
         changefreq: 'daily',
         priority: service.priority
@@ -308,7 +308,7 @@ module.exports = async function handler(req, res) {
 
       const areaLastmod = getLatestDate([
         area.created_at,
-        ...areaProviders.map(provider => provider.updated_at)
+        ...areaProviders.map(provider => provider.created_at)
       ]);
 
       addUrl({
@@ -329,7 +329,7 @@ module.exports = async function handler(req, res) {
           loc: buildUrl(BASE_URL, [service.slug, area.name]),
           lastmod: getLatestDate([
             area.created_at,
-            ...matchingProviders.map(provider => provider.updated_at)
+            ...matchingProviders.map(provider => provider.created_at)
           ]),
           changefreq: 'weekly',
           priority: service.priority
@@ -371,7 +371,7 @@ module.exports = async function handler(req, res) {
 
     res.end(buffer);
 
-   } catch (error) {
+  } catch (error) {
     console.error('Sitemap generation error:', error);
 
     res.writeHead(503, {
@@ -379,8 +379,6 @@ module.exports = async function handler(req, res) {
       'Cache-Control': 'no-store'
     });
 
-    res.end(
-      `Sitemap Error: ${error.message || 'Unknown error'}`
-    );
+    res.end('Sitemap temporarily unavailable');
   }
 };
