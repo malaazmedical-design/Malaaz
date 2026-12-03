@@ -133,9 +133,16 @@ async function fetchAllPages(url, headers) {
       }
     });
 
-    if (!response.ok) {
-      throw new Error(`Supabase request failed: ${response.status}`);
-    }
+   if (!response.ok) {
+  const errorDetails = await response.text();
+
+  console.error("Supabase detailed error:", {
+    status: response.status,
+    details: errorDetails
+  });
+
+  throw new Error(`Supabase request failed: ${response.status}`);
+}
 
     const data = await response.json();
 
