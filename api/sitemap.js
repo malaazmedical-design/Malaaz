@@ -118,7 +118,7 @@ function servesService(provider, serviceName) {
 }
 
 // جلب جميع السجلات باستخدام Pagination
-async function fetchAllPages(url, headers) {
+async function fetchAllPages(url, headers, queryName) {
   const results = [];
   let offset = 0;
   let totalCount = null;
@@ -133,21 +133,24 @@ async function fetchAllPages(url, headers) {
       }
     });
 
-   if (!response.ok) {
-  const errorDetails = await response.text();
+    if (!response.ok) {
+      const errorDetails = await response.text();
 
-  console.error("Supabase detailed error:", {
-    status: response.status,
-    details: errorDetails
-  });
+      const message = [
+        `Supabase request failed`,
+        `Query: ${queryName}`,
+        `Status: ${response.status}`,
+        `Details: ${errorDetails}`
+      ].join(' | ');
 
-  throw new Error(`Supabase request failed: ${response.status}`);
-}
+      console.error(message);
+      throw new Error(message);
+    }
 
     const data = await response.json();
 
     if (!Array.isArray(data)) {
-      throw new Error('Invalid Supabase response');
+      throw new Error(`Invalid Supabase response: ${queryName}`);
     }
 
     const contentRange = response.headers.get('content-range');
@@ -163,17 +166,11 @@ async function fetchAllPages(url, headers) {
     results.push(...data);
     offset += data.length;
 
-    if (data.length === 0) {
-      break;
-    }
+    if (data.length === 0) break;
 
-    if (totalCount !== null && offset >= totalCount) {
-      break;
-    }
+    if (totalCount !== null && offset >= totalCount) break;
 
-    if (totalCount === null && data.length < PAGE_SIZE) {
-      break;
-    }
+    if (totalCount === null && data.length < PAGE_SIZE) break;
   }
 
   return results;
@@ -202,10 +199,10 @@ module.exports = async function handler(req, res) {
       '&status=eq.active&order=id.asc';
 
     const [posts, areas, providers] = await Promise.all([
-      fetchAllPages(postsUrl, headers),
-      fetchAllPages(areasUrl, headers),
-      fetchAllPages(providersUrl, headers)
-    ]);
+  fetchAllPages(postsUrl, headers, 'blog_posts'),
+  fetchAllPages(areasUrl, headers, 'coverage_areas'),
+  fetchAllPages(providersUrl, headers, 'providers')
+]);
 
     const activeProviders = providers.filter(provider =>
       provider.service_type &&
