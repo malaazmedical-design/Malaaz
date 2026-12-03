@@ -1,5 +1,5 @@
 const SUPABASE_URL = 'https://omsictbrqlsohrmxeuym.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdWIiLCJyZWYiOiJvbXNpY3RicnFsc29ocm14ZXV5bSIsInJvbGUiOiJhbm9uIiwiaWF0IjoxNzc5NzE3NTc3LCJleHAiOjIwOTUyOTM1Nzd9.tbFL_7mWZ6qVUtgFkagfSwWdgni5JKRuCR8nbwqIqho';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9tc2ljdGJycWxzb2hybXhldXltIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk3MTc1NzcsImV4cCI6MjA5NTI5MzU3N30.tbFL_7mWZ6qVUtgFkagfSwWdgni5JKRuCR8nbwqIqho';
 const BASE_URL = 'https://www.malaaz.app';
 
 const PAGE_SIZE = 1000;
