@@ -371,7 +371,7 @@ module.exports = async function handler(req, res) {
 
     res.end(buffer);
 
-  } catch (error) {
+   } catch (error) {
     console.error('Sitemap generation error:', error);
 
     res.writeHead(503, {
@@ -379,6 +379,8 @@ module.exports = async function handler(req, res) {
       'Cache-Control': 'no-store'
     });
 
-    res.end('Sitemap temporarily unavailable');
+    res.end(
+      `Sitemap Error: ${error.message || 'Unknown error'}`
+    );
   }
 };
