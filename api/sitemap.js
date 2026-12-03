@@ -189,9 +189,9 @@ module.exports = async function handler(req, res) {
       '&status=eq.published&order=id.asc';
 
     const areasUrl =
-      `${SUPABASE_URL}/rest/v1/coverage_areas` +
-      '?select=name,updated_at' +
-      '&is_active=eq.true&order=name.asc';
+  `${SUPABASE_URL}/rest/v1/coverage_areas` +
+  '?select=name,created_at' +
+  '&is_active=eq.true&order=name.asc';
 
     const providersUrl =
       `${SUPABASE_URL}/rest/v1/providers` +
@@ -307,7 +307,7 @@ module.exports = async function handler(req, res) {
       if (areaProviders.length === 0) return;
 
       const areaLastmod = getLatestDate([
-        area.updated_at,
+        area.created_at,
         ...areaProviders.map(provider => provider.updated_at)
       ]);
 
@@ -328,7 +328,7 @@ module.exports = async function handler(req, res) {
         addUrl({
           loc: buildUrl(BASE_URL, [service.slug, area.name]),
           lastmod: getLatestDate([
-            area.updated_at,
+            area.created_at,
             ...matchingProviders.map(provider => provider.updated_at)
           ]),
           changefreq: 'weekly',
