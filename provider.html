@@ -729,7 +729,7 @@ async function doRegister() {
       message:      'مقدم خدمة جديد سجّل وفي انتظار موافقتك. راجع بياناته في لوحة التحكم.',
       details,
       button_text:  '✅ مراجعة الطلب',
-      button_link:  'https://malaaz-plum.vercel.app/admin.html',
+      button_link:  'https://www.malaaz.app/admin.html',
       button_color: '#c9a84c',
     });
   } catch(e) { console.warn('admin notify error:', e); }
@@ -989,7 +989,7 @@ async function sendRejectionEmail(booking) {
       message:      `عزيزي ${san(booking.patient_name||'')}، نعتذر — تعذّر تأكيد حجزك في الوقت المحدد. يمكنك اختيار مقدم آخر أو التواصل معنا.`,
       details,
       button_text:  '🔍 اختر مقدم خدمة آخر',
-      button_link:  'https://malaaz-plum.vercel.app',
+      button_link:  'https://www.malaaz.app',
       button_color: '#c9a84c',
     });
     console.log('✅ إيميل الرفض أُرسل');
@@ -1052,7 +1052,7 @@ async function updateBooking(id, status) {
       // مكتمل — بعت رسالة تقييم للعميل على واتساب
       if(b.phone) {
         const pidParam = (b.provider_id || currentProvider?.id) ? `&pid=${b.provider_id || currentProvider.id}` : '';
-        const reviewLink = `https://malaaz-plum.vercel.app/review.html?bid=${id}&svc=${encodeURIComponent(b.service_type||'')}${pidParam}`;
+        const reviewLink = `https://www.malaaz.app/review.html?bid=${id}&svc=${encodeURIComponent(b.service_type||'')}${pidParam}`;
         const waMsg = encodeURIComponent(
           `مرحباً ${b.patient_name||''} 👋\n\n` +
           `شكراً لاختيارك منصة *ملاذ* 🏥\n\n` +
