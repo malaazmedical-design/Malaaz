@@ -1,5 +1,5 @@
 const SUPABASE_URL = 'https://omsictbrqlsohrmxeuym.supabase.co';
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9tc2ljdGJycWxzb2hybXhldXltIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk3MTc1NzcsImV4cCI6MjA5NTI5MzU3N30.tbFL_7mWZ6qVUtgFkagfSwWdgni5JKRuCR8nbwqIqho';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJIUzI1NiIsInR5cCI6IkFub24iLCJpYXQiOjE3Nzk3MTc1NzcsImV4cCI6MjA5NTI5MzU3N30.tbFL_7mWZ6qVUtgFkagfSwWdgni5JKRuCR8nbwqIqho';
 const BASE_URL = 'https://www.malaaz.app';
 
 // Profile modal JS — uses String.raw so \' is preserved as \' in client-side output
@@ -9,8 +9,9 @@ let _provCache = {};
 
 function renderProviderAreas(areasStr) {
   if (!areasStr) return '';
-  return areasStr.split(',').slice(0,4).map(a =>
-    '<span style="font-size:11px;color:rgba(255,255,255,.4);background:rgba(255,255,255,.06);padding:3px 10px;border-radius:20px">\u{1F4CD} '+esc(a.trim())+'</span>'
+  const areas = Array.isArray(areasStr) ? areasStr : String(areasStr).split(/[,،]/);
+  return areas.slice(0,4).map(a =>
+    '<span style="font-size:11px;color:rgba(255,255,255,.4);background:rgba(255,255,255,.06);padding:3px 10px;border-radius:20px">\u{1F4CD} '+esc(String(a).trim())+'</span>'
   ).join('');
 }
 
@@ -107,8 +108,8 @@ async function viewProfile(id) {
     +'</div>'
     +(provider.bio?'<div style="font-size:12px;color:rgba(255,255,255,.5);margin-top:10px;line-height:1.7">'+esc(provider.bio)+'</div>':'')
     +'<div style="display:flex;gap:8px;margin-top:14px">'
-    +'<a href="https://wa.me/201039091989" target="_blank" rel="noopener" style="flex:1;display:flex;align-items:center;justify-content:center;gap:6px;background:#25D366;color:#fff;border-radius:12px;padding:10px;font-size:13px;font-weight:700;text-decoration:none;font-family:Cairo,sans-serif"><i class="fab fa-whatsapp" style="font-size:16px"></i> واتساب</a>'
-    +'<a href="tel:01039091989" style="flex:1;display:flex;align-items:center;justify-content:center;gap:6px;background:rgba(255,255,255,.1);color:#fff;border-radius:12px;padding:10px;font-size:13px;font-weight:700;text-decoration:none;font-family:Cairo,sans-serif"><i class="fas fa-phone" style="font-size:14px"></i> اتصال</a>'
+    +'<a href="https://wa.me/201039097982" target="_blank" rel="noopener" style="flex:1;display:flex;align-items:center;justify-content:center;gap:6px;background:#25D366;color:#fff;border-radius:12px;padding:10px;font-size:13px;font-weight:700;text-decoration:none;font-family:Cairo,sans-serif"><i class="fab fa-whatsapp" style="font-size:16px"></i> واتساب</a>'
+    +'<a href="tel:+201039097982" style="flex:1;display:flex;align-items:center;justify-content:center;gap:6px;background:rgba(255,255,255,.1);color:#fff;border-radius:12px;padding:10px;font-size:13px;font-weight:700;text-decoration:none;font-family:Cairo,sans-serif"><i class="fas fa-phone" style="font-size:14px"></i> اتصال</a>'
     +'</div></div>'
     +'<div style="padding:14px 18px 18px">'
     +'<div style="font-size:13px;font-weight:700;color:var(--muted);margin-bottom:12px">⚙️ الخدمات والأسعار</div>'
@@ -137,6 +138,7 @@ function closeProfile() {
   if (modal) { modal.classList.remove('open'); document.body.style.overflow = ''; }
 }
 `;
+
 const { getBookingPartial } = require('./booking-partial');
 
 const H = { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` };
@@ -146,8 +148,48 @@ async function supaFetch(path) {
   return r.ok ? r.json() : [];
 }
 
+async function supaFetchWithStatus(path) {
+  try {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: H });
+    if (!r.ok) return { data: [], ok: false };
+    return { data: await r.json(), ok: true };
+  } catch (e) {
+    return { data: [], ok: false };
+  }
+}
+
+function safeDecode(value) {
+  const text = String(value ?? '');
+  try { return decodeURIComponent(text.replace(/\+/g, '%20')); }
+  catch (e) { return text; }
+}
+
 function esc(s) {
   return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// Normalize Arabic area names before exact comparison.
+function normalizeArabic(value) {
+  return String(value ?? '')
+    .trim()
+    .toLowerCase()
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .replace(/[-_]+/g, ' ')
+    .replace(/\s+/g, ' ');
+}
+
+// Split provider areas into individual names, then compare each name exactly.
+function providerServesArea(provider, areaName) {
+  const target = normalizeArabic(areaName);
+  if (!target) return false;
+
+  const areas = Array.isArray(provider.areas)
+    ? provider.areas.flatMap(area => String(area ?? '').split(/[,،]/))
+    : String(provider.areas || '').split(/[,،]/);
+
+  return areas.some(area => normalizeArabic(area) === target);
 }
 
 function buildCard(p) {
@@ -200,29 +242,39 @@ function buildCard(p) {
 }
 
 module.exports = async function handler(req, res) {
-  const areaParam = decodeURIComponent(req.query.area || '').trim().replace(/-/g, ' ');
-  const serviceParam = req.query.service || '';
-  const subParam = req.query.sub ? decodeURIComponent(req.query.sub) : '';
+  const areaParam = safeDecode(req.query.area || '').trim().replace(/-/g, ' ');
+  const serviceParam = safeDecode(req.query.service || '').trim();
+  const subParam = safeDecode(req.query.sub || '').trim();
   const today = new Date().toISOString().split('T')[0];
 
-  // Build providers query — service_type filtered server-side when serviceParam present
+  // Build providers query — service_type filtered server-side when serviceParam present.
+  // Area matching is done locally using exact normalized area tokens.
   const buildProvidersQuery = () => {
     let q = `providers?select=*&status=eq.active`;
     if (serviceParam) q += `&service_type=eq.${encodeURIComponent(serviceParam)}`;
-    if (areaParam) q += `&areas=ilike.*${encodeURIComponent(areaParam)}*`;
     q += `&order=is_available.desc,name.asc`;
     return q;
   };
 
-  // Parallel fetches
-  let [providers, reviews, areas, xraySubs, activeSvcPrices, doctorSubs] = await Promise.all([
-    supaFetch(buildProvidersQuery()),
+  // Parallel fetches. Track the providers request separately so an API error
+  // is never treated as a genuinely empty directory for indexing purposes.
+  const [providerResult, reviews, areas, xraySubs, activeSvcPrices, doctorSubs] = await Promise.all([
+    supaFetchWithStatus(buildProvidersQuery()),
     supaFetch(`reviews?select=provider_id,rating&is_approved=eq.true`),
     supaFetch(`coverage_areas?select=name,city&is_active=eq.true&order=name`),
     supaFetch(`sub_services?select=name&service_name=eq.أشعة منزلية&is_active=eq.true&order=name`),
     supaFetch(`provider_services?select=provider_id,custom_price,sub_services(price_min,price_min_specialist,price_min_consultant)&is_active=eq.true`),
     supaFetch(`sub_services?select=name&service_name=eq.كشف منزلي&is_active=eq.true&order=name`),
   ]);
+  let providers = providerResult.data || [];
+  const providerQuerySucceeded = providerResult.ok;
+
+  // Exact area filtering: provider must have selected this area as a separate area token.
+  if (areaParam) {
+    providers = (providers || []).filter(provider =>
+      providerServesArea(provider, areaParam)
+    );
+  }
 
   // Sub-service filter (xray type or nursing type)
   if (subParam && providers && providers.length) {
@@ -302,8 +354,8 @@ module.exports = async function handler(req, res) {
   const cairo = (areas||[]).filter(a=>a.city==='القاهرة');
   const giza  = (areas||[]).filter(a=>a.city==='الجيزة');
   const areaOptions = `<option value="">كل المناطق</option>
-    <optgroup label="القاهرة">${cairo.map(a=>`<option value="${esc(a.name)}"${areaParam===a.name?' selected':''}>${esc(a.name)}</option>`).join('')}</optgroup>
-    <optgroup label="الجيزة">${giza.map(a=>`<option value="${esc(a.name)}"${areaParam===a.name?' selected':''}>${esc(a.name)}</option>`).join('')}</optgroup>`;
+    <optgroup label="القاهرة">${cairo.map(a=>`<option value="${esc(a.name)}"${normalizeArabic(areaParam)===normalizeArabic(a.name)?' selected':''}>${esc(a.name)}</option>`).join('')}</optgroup>
+    <optgroup label="الجيزة">${giza.map(a=>`<option value="${esc(a.name)}"${normalizeArabic(areaParam)===normalizeArabic(a.name)?' selected':''}>${esc(a.name)}</option>`).join('')}</optgroup>`;
 
   // xray options
   const xrayOptions = (xraySubs||[]).map(s=>`<option value="${esc(s.name)}">${esc(s.name)}</option>`).join('');
@@ -336,66 +388,97 @@ module.exports = async function handler(req, res) {
   const providerCount = (providers || []).length;
   const countLabel = providerCount > 0 ? ` (${providerCount} متاح)` : '';
 
-  // Dynamic title
+  // Search metadata only. The visible page headings and copy below remain unchanged.
   let pageTitle;
-  if (subParam && areaParam)      pageTitle = `${serviceLabel} في ${areaParam} | ملاذ`;
-  else if (subParam)              pageTitle = `${serviceLabel} — احجز بدون رسوم | ملاذ`;
-  else if (areaParam)             pageTitle = `مقدمو الخدمة في ${areaParam} — ملاذ`;
-  else                            pageTitle = 'مقدمو الخدمة — أطباء وممرضون معتمدون | ملاذ';
+  if (subParam && areaParam) pageTitle = `${serviceLabel} في ${areaParam} | ملاذ`;
+  else if (subParam) pageTitle = `${serviceLabel} بالقاهرة والجيزة | ملاذ`;
+  else if (serviceParam && areaParam) pageTitle = `${serviceLabel} في ${areaParam} | ملاذ`;
+  else if (serviceParam) pageTitle = `${serviceLabel} بالقاهرة والجيزة | ملاذ`;
+  else if (areaParam) pageTitle = `مقدمو الخدمات الطبية المنزلية في ${areaParam} | ملاذ`;
+  else pageTitle = 'مقدمو الخدمات الطبية المنزلية في القاهرة والجيزة | ملاذ';
 
-  // Dynamic description
   let pageDesc;
   if (subParam && areaParam)
-    pageDesc = `احجز ${serviceLabel} في ${areaParam}${countLabel} — الدفع بعد الخدمة وبدون رسوم خفية`;
+    pageDesc = `استعرض ${serviceLabel} في ${areaParam}${countLabel} عبر ملاذ. راجع بيانات مقدمي الخدمة وتفاصيل الخدمة والأسعار المعروضة قبل إرسال طلب الحجز.`;
   else if (subParam)
-    pageDesc = `احجز ${serviceLabel} في منزلك بالقاهرة والجيزة${countLabel} — قارن، اختار، واحجز في دقيقة`;
+    pageDesc = `استعرض ${serviceLabel} بالقاهرة والجيزة${countLabel} عبر ملاذ. راجع بيانات مقدمي الخدمة وتفاصيل الخدمة والأسعار المعروضة قبل الحجز.`;
+  else if (serviceParam && areaParam)
+    pageDesc = `استعرض ${serviceLabel} في ${areaParam}${countLabel} عبر ملاذ. تعرّف على مقدمي الخدمة وتفاصيل الخدمات والأسعار المعروضة.`;
+  else if (serviceParam)
+    pageDesc = `استعرض ${serviceLabel} بالقاهرة والجيزة${countLabel} عبر ملاذ، وراجع بيانات مقدمي الخدمة وتفاصيل الخدمات المتاحة.`;
   else if (areaParam)
-    pageDesc = `أطباء وممرضون وأجهزة أشعة متاحون في ${areaParam}${countLabel} — احجز بدون رسوم والدفع بعد الخدمة`;
+    pageDesc = `استعرض مقدمي خدمات الكشف الطبي والتمريض والأشعة المنزلية في ${areaParam}${countLabel} عبر ملاذ.`;
   else
-    pageDesc = 'قارن بين الأطباء والممرضين المتاحين في القاهرة والجيزة واحجز مع اللي يناسبك';
+    pageDesc = 'استعرض مقدمي خدمات الكشف الطبي والتمريض والأشعة المنزلية في القاهرة والجيزة، وراجع بيانات الخدمات والأسعار المعروضة عبر ملاذ.';
 
-  // Canonical URL — clean paths for main services, params for sub-specialties
+  // Canonical URLs: use clean service routes when there is no sub-service filter;
+  // keep service/sub-service filters in the canonical URL when they change results.
   const serviceSlug = serviceParam === 'كشف منزلي' ? 'كشف-منزلي'
     : serviceParam === 'تمريض منزلي' ? 'تمريض-منزلي'
     : serviceParam === 'أشعة منزلية' ? 'أشعة-منزلية'
     : '';
-  const areaSlug = (name) => encodeURIComponent(name.replace(/\s+/g, '-'));
+  const areaSlug = (name) => encodeURIComponent(String(name).trim().replace(/\s+/g, '-'));
   let canonicalUrl;
-  if (serviceSlug && areaParam)
+  if (serviceSlug && !subParam && areaParam) {
     canonicalUrl = `${BASE_URL}/${serviceSlug}/${areaSlug(areaParam)}`;
-  else if (serviceSlug)
+  } else if (serviceSlug && !subParam) {
     canonicalUrl = `${BASE_URL}/${serviceSlug}`;
-  else if (subParam && areaParam)
-    canonicalUrl = `${BASE_URL}/مقدمو-الخدمة?sub=${encodeURIComponent(subParam)}&area=${encodeURIComponent(areaParam)}`;
-  else if (subParam)
-    canonicalUrl = `${BASE_URL}/مقدمو-الخدمة?sub=${encodeURIComponent(subParam)}`;
-  else if (areaParam)
-    canonicalUrl = `${BASE_URL}/مقدمو-الخدمة/${encodeURIComponent(areaParam)}`;
-  else
-    canonicalUrl = `${BASE_URL}/مقدمو-الخدمة`;
+  } else {
+    const directoryPath = `${BASE_URL}/مقدمو-الخدمة${areaParam ? '/' + areaSlug(areaParam) : ''}`;
+    const canonicalParams = new URLSearchParams();
+    if (serviceParam) canonicalParams.set('service', serviceParam);
+    if (subParam) canonicalParams.set('sub', subParam);
+    const canonicalQuery = canonicalParams.toString();
+    canonicalUrl = directoryPath + (canonicalQuery ? `?${canonicalQuery}` : '');
+  }
 
-  // Dynamic H1 text (used below in HTML)
+  // Preserve the original visible H1 text and behavior exactly.
   let h1Text;
   if (subParam && areaParam)      h1Text = `${serviceLabel} في ${esc(areaParam)}`;
   else if (subParam)              h1Text = `${serviceLabel} في القاهرة والجيزة`;
   else if (areaParam)             h1Text = `مقدمو الخدمة في ${esc(areaParam)}`;
   else                            h1Text = 'أطباء وممرضون معتمدون';
 
-  // JSON-LD Schema
+  // Keep empty result pages out of the index, but do not noindex a page
+  // when the providers API failed and the result is therefore unknown.
+  const robotsDirective = providerQuerySucceeded && providerCount === 0
+    ? 'noindex,follow'
+    : 'index,follow';
+
+  // Structured data describes this URL as a directory/collection and lists
+  // only the providers actually rendered on this page.
   const schemaObj = {
     "@context": "https://schema.org",
-    "@type": "MedicalBusiness",
-    "name": subParam ? `ملاذ — ${serviceLabel}` : "ملاذ للرعاية الطبية المنزلية",
+    "@type": "CollectionPage",
+    "name": pageTitle,
     "description": pageDesc,
     "url": canonicalUrl,
-    "telephone": "+201039097982",
-    "areaServed": areaParam || "القاهرة والجيزة",
-    "medicalSpecialty": schemaSpecialty,
-    "availableService": subParam ? { "@type": "MedicalTherapy", "name": serviceLabel } : undefined,
-    "priceRange": "بدون رسوم مسبقة"
+    "inLanguage": "ar-EG",
+    "publisher": {
+      "@type": "Organization",
+      "name": "ملاذ | Malaaz",
+      "url": BASE_URL,
+      "telephone": "+201039097982"
+    },
+    "mainEntity": {
+      "@type": "ItemList",
+      "numberOfItems": providerCount,
+      "itemListElement": (providers || []).slice(0, 50).map((provider, index) => ({
+        "@type": "ListItem",
+        "position": index + 1,
+        "name": provider.name,
+        "description": [provider.service_type, provider.specialty, provider.grade].filter(Boolean).join(' — ')
+      }))
+    },
+    "breadcrumb": {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "الرئيسية", "item": BASE_URL + "/" },
+        { "@type": "ListItem", "position": 2, "name": "مقدمو الخدمة", "item": BASE_URL + "/مقدمو-الخدمة" },
+        ...(areaParam ? [{ "@type": "ListItem", "position": 3, "name": areaParam, "item": canonicalUrl }] : [])
+      ]
+    }
   };
-  // Remove undefined keys
-  Object.keys(schemaObj).forEach(k => schemaObj[k] === undefined && delete schemaObj[k]);
   const schema = JSON.stringify(schemaObj);
 
   const booking = getBookingPartial();
@@ -429,7 +512,7 @@ src="https://www.facebook.com/tr?id=1112558708398353&ev=PageView&noscript=1"
 <meta property="og:description" content="${esc(pageDesc)}">
 <meta property="og:url" content="${canonicalUrl}">
 <meta property="og:type" content="website">
-<meta name="robots" content="index,follow">
+<meta name="robots" content="${robotsDirective}">
 <script type="application/ld+json">${schema}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
@@ -694,7 +777,7 @@ __BOOKING_HTML__
     </div>
     <div class="footer-col">
       <h4>تواصل معنا</h4>
-      <a href="tel:+201039091989">📱 01039091989</a>
+      <a href="tel:+201039097982">📱 01039097982</a>
       <a href="mailto:malaaz.medical@gmail.com">📧 malaaz.medical@gmail.com</a>
       <span>⏰ متاحون 24/7</span>
     </div>
