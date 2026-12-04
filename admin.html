@@ -1427,7 +1427,7 @@ async function updateBookingStatus(id, status) {
     try { await emailjs.send('service_tv0w6ov','template_3arzsvv',{
       to_email: bk.patient_email, subject:'تحديث بخصوص حجزك مع ملاذ', title:'⚠️ تم إلغاء حجزك',
       title_color:'#c62828', message:`عزيزي ${bk.patient_name||''}، نعتذر — تم إلغاء حجزك. يمكنك إعادة الحجز أو التواصل معنا.`,
-      details, button_text:'🔍 احجز مرة أخرى', button_link:'https://malaaz-plum.vercel.app', button_color:'#c9a84c'
+      details, button_text:'🔍 احجز مرة أخرى', button_link:'https://www.malaaz.app', button_color:'#c9a84c'
     }); } catch(e){ console.warn(e); }
   }
 
@@ -1436,7 +1436,7 @@ async function updateBookingStatus(id, status) {
     const b = allBookings.find(x => x.id === id);
     if(b?.phone) {
       const pidParam = b.provider_id ? `&pid=${b.provider_id}` : '';
-      const reviewLink = `https://malaaz-plum.vercel.app/review.html?bid=${id}&svc=${encodeURIComponent(b.service_type||'')}${pidParam}`;
+      const reviewLink = `https://www.malaaz.app/review.html?bid=${id}&svc=${encodeURIComponent(b.service_type||'')}${pidParam}`;
       const appLink = `https://play.google.com/store/apps/details?id=com.malaaz.app`;
       const waMsg = encodeURIComponent(
         `مرحباً ${b.patient_name||''}! 👋\n\n` +
@@ -1536,7 +1536,7 @@ async function notifyProviderOfBooking(providerId, booking, isReassign) {
       message: `أهلاً ${p.name||''}، تم ${isReassign?'تحويل':'تعيين'} حجز جديد إليك. راجع التفاصيل وادخل حسابك للموافقة.`,
       details,
       button_text: '✅ فتح حسابي',
-      button_link: 'https://malaaz-plum.vercel.app/provider.html',
+      button_link: 'https://www.malaaz.app/provider.html',
       button_color: '#c9a84c',
     });
   } catch(e){ console.warn('notify provider booking error:', e); }
@@ -1858,7 +1858,7 @@ async function notifyProvider(id, type) {
     message: `أهلاً ${p.name||''}، تم تفعيل حسابك كمقدم خدمة على ملاذ. حسابك الآن ظاهر للعملاء وستبدأ باستقبال الحجوزات.`,
     details: '✔️ أكمل بياناتك وأضف صورتك<br>✔️ حدّد أسعار خدماتك<br>✔️ فعّل "متاح الآن" لتظهر للعملاء',
     button_text: '🚀 ادخل حسابك',
-    button_link: 'https://malaaz-plum.vercel.app/provider.html',
+    button_link: 'https://www.malaaz.app/provider.html',
     button_color: '#c9a84c',
   } : {
     subject: 'تحديث بخصوص حسابك على ملاذ',
