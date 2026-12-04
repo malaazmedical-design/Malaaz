@@ -42,7 +42,7 @@
 - إيميل: malaaz.medical@gmail.com
 
 ## الموقع الإلكتروني
-https://malaaz-plum.vercel.app/
+https://www.malaaz.app/
 
 ## لماذا ملاذ؟
 - جميع مقدمي الخدمة مرخصون من النقابات المختصة
