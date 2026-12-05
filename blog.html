@@ -14,15 +14,21 @@
   fbq('init', '1112558708398353');
   fbq('track', 'PageView');
   </script>
-  <noscript><img height="1" width="1" style="display:none"
-  src="https://www.facebook.com/tr?id=1112558708398353&ev=PageView&noscript=1"
-  /></noscript>
+
+  <noscript>
+    <img height="1" width="1" style="display:none"
+    src="https://www.facebook.com/tr?id=1112558708398353&ev=PageView&noscript=1"
+    />
+  </noscript>
   <!-- End Meta Pixel Code -->
-<link rel="icon" href="/favicon.png" type="image/png">
-<link rel="apple-touch-icon" href="/favicon.png">
+
+  <link rel="icon" href="/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="/favicon.png">
+
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <!-- Google tag (gtag.js) -->
+
+  <!-- Google Analytics -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-MJDVMGBPN5"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -30,21 +36,33 @@
     gtag('js', new Date());
     gtag('config', 'G-MJDVMGBPN5');
   </script>
+
+  <!-- SEO -->
   <title>مقالات ملاذ — رعاية طبية منزلية في القاهرة والجيزة</title>
+
   <meta name="description" content="مقالات طبية متخصصة من ملاذ — نصائح صحية ومعلومات عن الرعاية المنزلية في القاهرة والجيزة.">
+
   <link rel="canonical" href="https://www.malaaz.app/%D9%85%D9%82%D8%A7%D9%84%D8%A7%D8%AA">
+
+  <!-- Open Graph -->
   <meta property="og:title" content="مقالات ملاذ — رعاية طبية منزلية في القاهرة والجيزة">
   <meta property="og:description" content="مقالات طبية متخصصة من ملاذ — نصائح صحية ومعلومات عن الرعاية المنزلية في القاهرة والجيزة.">
   <meta property="og:url" content="https://www.malaaz.app/%D9%85%D9%82%D8%A7%D9%84%D8%A7%D8%AA">
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ملاذ للرعاية الطبية المنزلية">
+  <meta property="og:locale" content="ar_EG">
   <meta property="og:image" content="https://www.malaaz.app/og-image.jpg">
+
+  <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="مقالات ملاذ — رعاية طبية منزلية">
   <meta name="twitter:description" content="مقالات طبية متخصصة عن الرعاية المنزلية في القاهرة والجيزة.">
   <meta name="twitter:image" content="https://www.malaaz.app/og-image.jpg">
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+
   <style>
     *{margin:0;padding:0;box-sizing:border-box}
     :root{--dark:#1e2c2f;--accent:#c9a84c;--bg:#f5f2ec;--text:#1e2c2f;--muted:#6b7c80;--border:rgba(30,44,47,0.1)}
@@ -122,17 +140,30 @@
       .container{padding:0 16px}
     }
   </style>
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
-    {"@type": "ListItem", "position": 1, "name": "الرئيسية", "item": "https://www.malaaz.app/"},
-    {"@type": "ListItem", "position": 2, "name": "المدونة", "item": "https://www.malaaz.app/blog.html"}
-  ]
-}
-</script>
+
+  <!-- Breadcrumb Schema -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "الرئيسية",
+        "item": "https://www.malaaz.app/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "المقالات",
+        "item": "https://www.malaaz.app/%D9%85%D9%82%D8%A7%D9%84%D8%A7%D8%AA"
+      }
+    ]
+  }
+  </script>
 </head>
+
 <body>
 
 <nav>
@@ -140,7 +171,7 @@
   <div class="nav-links">
     <a href="/">الرئيسية</a>
     <a href="/faq.html">الأسئلة الشائعة</a>
-    <a href="/blog.html" class="active">المقالات</a>
+    <a href="/مقالات" class="active">المقالات</a>
     <a href="/?openBooking=1" class="nav-cta">احجز الآن</a>
   </div>
 </nav>
@@ -152,6 +183,7 @@
 </div>
 
 <div class="container">
+
   <!-- Featured -->
   <div class="section" style="padding-bottom:20px">
     <div class="section-label"><span>أحدث المقالات</span></div>
@@ -174,29 +206,56 @@
     <p>فريق ملاذ جاهز يصلك في بيتك — تأكيد خلال ١٥ دقيقة</p>
     <div class="cta-btns">
       <a href="/?openBooking=1" class="btn-gold">🏥 احجز الآن</a>
-      <a href="https://wa.me/201039097982" target="_blank" class="btn-ghost">💬 واتساب</a>
+      <a href="https://wa.me/201039097982" target="_blank" rel="noopener noreferrer" class="btn-ghost">💬 واتساب</a>
     </div>
   </div>
+
 </div>
 
 <footer>
-  <p>© 2026 ملاذ للرعاية الطبية المنزلية · <a href="/">الرئيسية</a> · <a href="/faq.html">الأسئلة الشائعة</a> · <a href="/blog.html">المقالات</a></p>
+  <p>© 2026 ملاذ للرعاية الطبية المنزلية · <a href="/">الرئيسية</a> · <a href="/faq.html">الأسئلة الشائعة</a> · <a href="/مقالات">المقالات</a></p>
 </footer>
 
 <script>
 const sb = supabase.createClient(
   'https://omsictbrqlsohrmxeuym.supabase.co',
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9tc2ljdGJycWxzb2hybXhldXltIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk3MTc1NzcsImV4cCI6MjA5NTI5MzU3N30.tbFL_7mWZ6qVUtgFkagfSwWdgni5JKRuCR8nbwqIqho'
+    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9tc2ljdGJycWxzb2hybXhldXltIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk3MTc1NzcsImV4cCI6MjA5NTI5MzU3N30.tbFL_7mWZ6qVUtgFkagfSwWdgni5JKRuCR8nbwqIqho'
+
 );
 
+/* ترميز روابط المقالات */
+function getPostUrl(id, slug) {
+  return slug
+    ? '/مقالات/' + encodeURIComponent(String(slug))
+    : '/blog-post.html?id=' + encodeURIComponent(String(id));
+}
+
 function goToPost(id, slug) {
-  window.location.href = slug ? '/مقالات/' + slug : '/blog-post.html?id=' + id;
+  window.location.href = getPostUrl(id, slug);
+}
+
+/* حماية النصوص قبل إدخالها في HTML */
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, function(char) {
+    return {
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    }[char];
+  });
 }
 
 function formatDate(d) {
-  return new Date(d).toLocaleDateString('ar-EG', {year:'numeric', month:'long', day:'numeric'});
+  return new Date(d).toLocaleDateString('ar-EG', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+  });
 }
 
+/* تحميل المقالات */
 async function loadPosts() {
   try {
     const { data, error } = await sb
@@ -205,22 +264,24 @@ async function loadPosts() {
       .eq('status', 'published')
       .order('created_at', { ascending: false });
 
-    if(error) throw error;
+    if (error) throw error;
 
     // Featured — أول مقال
     const featWrap = document.getElementById('featured-wrap');
-    if(data?.length) {
+
+    if (data?.length) {
       const f = data[0];
+
       featWrap.innerHTML = `
-        <a href="${f.slug ? '/مقالات/' + f.slug : '/blog-post.html?id=' + f.id}" class="featured-card">
-          <div class="feat-img">${f.emoji || '📝'}</div>
+        <a href="${escapeHtml(getPostUrl(f.id, f.slug))}" class="featured-card">
+          <div class="feat-img">${escapeHtml(f.emoji || '📝')}</div>
           <div class="feat-body">
-            <span class="feat-tag">${f.category || 'طبي'}</span>
-            <h2>${f.title}</h2>
-            <p>${f.summary || ''}</p>
+            <span class="feat-tag">${escapeHtml(f.category || 'طبي')}</span>
+            <h2>${escapeHtml(f.title)}</h2>
+            <p>${escapeHtml(f.summary || '')}</p>
             <div class="feat-meta">
-              <span>📅 ${formatDate(f.created_at)}</span>
-              <span>⏱️ ${f.read_time || 5} دقائق</span>
+              <span>📅 ${escapeHtml(formatDate(f.created_at))}</span>
+              <span>⏱️ ${escapeHtml(f.read_time || 5)} دقائق</span>
             </div>
             <span class="feat-read">اقرأ المقال ←</span>
           </div>
@@ -231,46 +292,85 @@ async function loadPosts() {
 
     // Grid — باقي المقالات
     const grid = document.getElementById('articles-grid');
-    if(data?.length > 1) {
+
+    if (data?.length > 1) {
       grid.innerHTML = data.slice(1).map(p => `
-        <a href="${p.slug ? '/مقالات/' + p.slug : '/blog-post.html?id=' + p.id}" class="article-card">
+        <a href="${escapeHtml(getPostUrl(p.id, p.slug))}" class="article-card">
           <div class="art-thumb">
-            ${p.emoji || '📝'}
-            <span class="art-tag">${p.category || 'طبي'}</span>
+            ${escapeHtml(p.emoji || '📝')}
+            <span class="art-tag">${escapeHtml(p.category || 'طبي')}</span>
           </div>
+
           <div class="art-body">
-            <h3>${p.title}</h3>
-            <p>${p.summary || ''}</p>
+            <h3>${escapeHtml(p.title)}</h3>
+            <p>${escapeHtml(p.summary || '')}</p>
+
             <div class="art-footer">
-              <span>⏱️ ${p.read_time || 5} دقائق</span>
+              <span>⏱️ ${escapeHtml(p.read_time || 5)} دقائق</span>
+
               <div style="display:flex;align-items:center;gap:6px">
-                <button class="art-share" onclick="event.preventDefault();event.stopPropagation();sharePost('${p.id}','${p.title.replace(/'/g,"\\'")}')">🔗</button>
+                <button
+                  class="art-share"
+                  type="button"
+                  data-share-id="${escapeHtml(p.id)}"
+                  data-share-title="${escapeHtml(p.title)}"
+                  data-share-slug="${escapeHtml(p.slug || '')}"
+                  aria-label="مشاركة المقال"
+                >🔗</button>
+
                 <span class="art-arrow">اقرأ ←</span>
               </div>
             </div>
           </div>
-        </a>`).join('');
+        </a>
+      `).join('');
+
+      // ربط أزرار المشاركة بعد عرض المقالات
+      grid.querySelectorAll('[data-share-id]').forEach(button => {
+        button.addEventListener('click', function(event) {
+          event.preventDefault();
+          event.stopPropagation();
+
+          sharePost(
+            this.dataset.shareId,
+            this.dataset.shareTitle,
+            this.dataset.shareSlug
+          );
+        });
+      });
+
     } else {
       grid.innerHTML = '<p style="color:var(--muted);font-size:14px">مقالات جديدة قريباً...</p>';
     }
 
   } catch(e) {
-    document.getElementById('featured-wrap').innerHTML = `<div class="empty"><p style="color:#ef4444">${e.message}</p></div>`;
+    document.getElementById('featured-wrap').innerHTML =
+      `<div class="empty"><p style="color:#ef4444">${escapeHtml(e.message)}</p></div>`;
   }
 }
 
+/* مشاركة المقال */
 function sharePost(id, title, slug) {
-  const url  = window.location.origin + (slug ? '/مقالات/' + slug : '/blog-post.html?id=' + id);
+  const url = window.location.origin + getPostUrl(id, slug);
   const text = '📖 ' + title + '\n' + url;
+
   if (navigator.share) {
-    navigator.share({ title, url });
+    navigator.share({
+      title: title,
+      url: url
+    }).catch(function(error) {
+      if (error.name !== 'AbortError') {
+        console.error('Share error:', error);
+      }
+    });
   } else {
     const wa = 'https://wa.me/?text=' + encodeURIComponent(text);
-    window.open(wa, '_blank');
+    window.open(wa, '_blank', 'noopener,noreferrer');
   }
 }
 
 loadPosts();
 </script>
+
 </body>
 </html>
