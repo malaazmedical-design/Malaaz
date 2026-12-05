@@ -8,6 +8,11 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
 
 const BASE_URL = 'https://www.malaaz.app';
 
+
+/* =========================
+   HTML Helpers
+========================= */
+
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, char => ({
     '&': '&amp;',
@@ -18,11 +23,13 @@ function escapeHtml(value) {
   }[char]));
 }
 
+
 function getPostUrl(id, slug) {
   return slug
     ? `/مقالات/${encodeURIComponent(String(slug))}`
     : `/blog-post.html?id=${encodeURIComponent(String(id))}`;
 }
+
 
 function formatDate(date) {
   if (!date) return '';
@@ -38,30 +45,56 @@ function formatDate(date) {
   });
 }
 
+
+/* =========================
+   Featured Article
+========================= */
+
 function buildFeatured(post) {
   const url = escapeHtml(getPostUrl(post.id, post.slug));
 
   return `
     <a href="${url}" class="featured-card">
-      <div class="feat-img">${escapeHtml(post.emoji || '📝')}</div>
+
+      <div class="feat-img">
+        ${escapeHtml(post.emoji || '📝')}
+      </div>
 
       <div class="feat-body">
-        <span class="feat-tag">${escapeHtml(post.category || 'طبي')}</span>
+
+        <span class="feat-tag">
+          ${escapeHtml(post.category || 'طبي')}
+        </span>
 
         <h2>${escapeHtml(post.title)}</h2>
 
         <p>${escapeHtml(post.summary || '')}</p>
 
         <div class="feat-meta">
-          <span>📅 ${escapeHtml(formatDate(post.created_at))}</span>
-          <span>⏱️ ${escapeHtml(post.read_time || 5)} دقائق</span>
+
+          <span>
+            📅 ${escapeHtml(formatDate(post.created_at))}
+          </span>
+
+          <span>
+            ⏱️ ${escapeHtml(post.read_time || 5)} دقائق
+          </span>
+
         </div>
 
-        <span class="feat-read">اقرأ المقال ←</span>
+        <span class="feat-read">
+          اقرأ المقال ←
+        </span>
+
       </div>
     </a>
   `;
 }
+
+
+/* =========================
+   Article Card
+========================= */
 
 function buildCard(post) {
   const url = escapeHtml(getPostUrl(post.id, post.slug));
@@ -70,8 +103,13 @@ function buildCard(post) {
     <a href="${url}" class="article-card">
 
       <div class="art-thumb">
+
         ${escapeHtml(post.emoji || '📝')}
-        <span class="art-tag">${escapeHtml(post.category || 'طبي')}</span>
+
+        <span class="art-tag">
+          ${escapeHtml(post.category || 'طبي')}
+        </span>
+
       </div>
 
       <div class="art-body">
@@ -82,7 +120,9 @@ function buildCard(post) {
 
         <div class="art-footer">
 
-          <span>⏱️ ${escapeHtml(post.read_time || 5)} دقائق</span>
+          <span>
+            ⏱️ ${escapeHtml(post.read_time || 5)} دقائق
+          </span>
 
           <div style="display:flex;align-items:center;gap:6px">
 
@@ -95,44 +135,111 @@ function buildCard(post) {
               aria-label="مشاركة المقال"
             >🔗</button>
 
-            <span class="art-arrow">اقرأ ←</span>
+            <span class="art-arrow">
+              اقرأ ←
+            </span>
 
           </div>
+
         </div>
 
       </div>
+
     </a>
   `;
 }
 
+
+/* =========================
+   Replace Marker Content
+========================= */
+
+function replaceBetweenMarkers(html, startMarker, endMarker, content) {
+
+  const start = html.indexOf(startMarker);
+
+  if (start === -1) {
+    throw new Error(`Missing marker: ${startMarker}`);
+  }
+
+  const contentStart = start + startMarker.length;
+
+  const end = html.indexOf(endMarker, contentStart);
+
+  if (end === -1) {
+    throw new Error(`Missing marker: ${endMarker}`);
+  }
+
+  return (
+    html.slice(0, contentStart) +
+    content +
+    html.slice(end)
+  );
+}
+
+
+/* =========================
+   Cache
+========================= */
+
 function setCache(res, fallback = false) {
+
   if (fallback) {
+
     res.setHeader(
       'Cache-Control',
       'public, s-maxage=30, stale-while-revalidate=300'
     );
+
   } else {
+
     res.setHeader(
       'Cache-Control',
       'public, s-maxage=300, stale-while-revalidate=600'
     );
+
   }
 }
 
+
+/* =========================
+   Response
+========================= */
+
 function sendHtml(res, html, fallback = false) {
+
   setCache(res, fallback);
 
-  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader(
+    'Content-Type',
+    'text/html; charset=utf-8'
+  );
+
   res.status(200).send(html);
 }
 
+
+/* =========================
+   Read Blog Shell
+========================= */
+
 async function getShell() {
-  const shellPath = path.join(process.cwd(), 'blog.html');
+
+  const shellPath = path.join(
+    process.cwd(),
+    'blog.html'
+  );
 
   return fs.promises.readFile(shellPath, 'utf8');
 }
 
+
+/* =========================
+   Get Published Posts
+========================= */
+
 async function getPosts() {
+
   const url = new URL(
     `${SUPABASE_URL}/rest/v1/blog_posts`
   );
@@ -142,26 +249,43 @@ async function getPosts() {
     'id,title,slug,summary,created_at,read_time,category,emoji'
   );
 
-  url.searchParams.set('status', 'eq.published');
-  url.searchParams.set('order', 'created_at.desc');
+  url.searchParams.set(
+    'status',
+    'eq.published'
+  );
+
+  url.searchParams.set(
+    'order',
+    'created_at.desc'
+  );
 
   const controller = new AbortController();
 
-  const timeout = setTimeout(() => controller.abort(), 10000);
+  const timeout = setTimeout(
+    () => controller.abort(),
+    10000
+  );
 
   try {
+
     const response = await fetch(url.toString(), {
+
       method: 'GET',
+
       headers: {
         apikey: SUPABASE_KEY,
         Authorization: `Bearer ${SUPABASE_KEY}`,
         Accept: 'application/json'
       },
+
       signal: controller.signal
+
     });
 
     if (!response.ok) {
-      throw new Error(`Supabase returned ${response.status}`);
+      throw new Error(
+        `Supabase returned ${response.status}`
+      );
     }
 
     const data = await response.json();
@@ -173,77 +297,164 @@ async function getPosts() {
     return data;
 
   } finally {
+
     clearTimeout(timeout);
+
   }
 }
 
+
+/* =========================
+   Main Handler
+========================= */
+
 module.exports = async function handler(req, res) {
+
   if (req.method !== 'GET' && req.method !== 'HEAD') {
+
     res.setHeader('Allow', 'GET, HEAD');
+
     return res.status(405).send('Method Not Allowed');
+
   }
+
+
+  /* Read Original Blog HTML */
 
   let shell;
 
   try {
+
     shell = await getShell();
+
   } catch (error) {
-    console.error('Blog shell error:', error.message);
 
-    return res.status(500).send('Blog page unavailable');
+    console.error(
+      'Blog shell error:',
+      error.message
+    );
+
+    return res.status(500).send(
+      'Blog page unavailable'
+    );
+
   }
 
-  // HEAD: return headers without downloading the full page.
+
+  /* HEAD Request */
+
   if (req.method === 'HEAD') {
+
     setCache(res);
-    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+
+    res.setHeader(
+      'Content-Type',
+      'text/html; charset=utf-8'
+    );
+
     return res.status(200).end();
+
   }
+
 
   try {
+
+    /* Check Supabase Key */
+
     if (
       !SUPABASE_KEY ||
       SUPABASE_KEY === 'YOUR_EXISTING_SUPABASE_ANON_KEY'
     ) {
-      throw new Error('Supabase anon key is not configured');
+
+      throw new Error(
+        'Supabase anon key is not configured'
+      );
+
     }
+
+
+    /* Get Articles */
 
     const posts = await getPosts();
 
+
+    /* Build Featured Article */
+
     const featuredHtml = posts.length
+
       ? buildFeatured(posts[0])
-      : '<div class="empty"><div class="empty-icon">📭</div><p>لا توجد مقالات بعد</p></div>';
+
+      : `
+        <div class="empty">
+          <div class="empty-icon">📭</div>
+          <p>لا توجد مقالات بعد</p>
+        </div>
+      `;
+
+
+    /* Build Articles Grid */
 
     const gridHtml = posts.length > 1
+
       ? posts.slice(1).map(buildCard).join('')
-      : '<p style="color:var(--muted);font-size:14px">مقالات جديدة قريباً...</p>';
+
+      : `
+        <p style="color:var(--muted);font-size:14px">
+          مقالات جديدة قريباً...
+        </p>
+      `;
+
+
+    /* Start With Original HTML */
 
     let html = shell;
 
-    html = html.replace(
-  /<div id="featured-wrap">[\s\S]*?<\/div>\s*<\/div>/,
-  `<div id="featured-wrap">${featuredHtml}</div>`
-);
 
-    html = html.replace(
-      /(<div class="articles-grid" id="articles-grid">)[\s\S]*?(<\/div>)/,
-      `$1${gridHtml}$2`
+    /* Replace Featured Content Using Markers */
+
+    html = replaceBetweenMarkers(
+      html,
+      '<!--BLOG_FEATURED_START-->',
+      '<!--BLOG_FEATURED_END-->',
+      featuredHtml
     );
 
+
+    /* Replace Grid Content Using Markers */
+
+    html = replaceBetweenMarkers(
+      html,
+      '<!--BLOG_GRID_START-->',
+      '<!--BLOG_GRID_END-->',
+      gridHtml
+    );
+
+
+    /* Inject SSR Flag At The Beginning Of Head */
+
+    if (!/<head\b[^>]*>/i.test(html)) {
+      throw new Error('HTML head tag not found');
+    }
+
     html = html.replace(
-  'loadPosts();',
-  'if (!window.__BLOG_SSR__) loadPosts();'
-);
-    
-    // Mark the page as server-rendered.
-    // The original browser loader will not overwrite the server-rendered cards.
-    html = html.replace(
-      '</body>',
+      /<head\b[^>]*>/i,
+      match => `
+        ${match}
+        <script>
+          window.__BLOG_SSR__ = true;
+        </script>
       `
+    );
+
+
+    /* Server-Side Share Handler */
+
+    const shareScript = `
+
       <script>
-        window.__BLOG_SSR__ = true;
 
         document.addEventListener('click', function(event) {
+
           const button = event.target.closest('[data-share-id]');
 
           if (!button) return;
@@ -255,41 +466,68 @@ module.exports = async function handler(req, res) {
           const title = button.dataset.shareTitle;
           const slug = button.dataset.shareSlug;
 
-          const postUrl = slug
-            ? '/مقالات/' + encodeURIComponent(slug)
-            : '/blog-post.html?id=' + encodeURIComponent(id);
+          if (typeof sharePost === 'function') {
 
-          const url = window.location.origin + postUrl;
+            sharePost(id, title, slug);
 
-          if (navigator.share) {
-            navigator.share({
-              title: title,
-              url: url
-            }).catch(function(error) {
-              if (error.name !== 'AbortError') {
-                console.error('Share error:', error);
-              }
-            });
           } else {
+
+            const postUrl = slug
+              ? '/مقالات/' + encodeURIComponent(slug)
+              : '/blog-post.html?id=' + encodeURIComponent(id);
+
+            const url = window.location.origin + postUrl;
+
             window.open(
-              'https://wa.me/?text=' + encodeURIComponent('📖 ' + title + '\\\\n' + url),
+              'https://wa.me/?text=' +
+              encodeURIComponent('📖 ' + title + '\\n' + url),
               '_blank',
               'noopener,noreferrer'
             );
+
           }
+
         });
+
       </script>
-      </body>
-      `
+
+    `;
+
+
+    /* Insert Share Handler Before Body Ends */
+
+    if (!/<\/body>/i.test(html)) {
+      throw new Error('HTML body closing tag not found');
+    }
+
+    html = html.replace(
+      /<\/body>/i,
+      `${shareScript}</body>`
     );
+
+
+    /* Send SSR HTML */
 
     sendHtml(res, html);
 
-  } catch (error) {
-    console.error('Blog SSR fallback:', error.message);
 
-    // Supabase failure: return the original page shell.
-    // Its existing browser-side loader can still try to load articles.
+  } catch (error) {
+
+    console.error(
+      'Blog SSR fallback:',
+      error.message
+    );
+
+
+    /*
+      If SSR fails:
+      Return Original Blog HTML.
+      Browser-side loadPosts() will work normally
+      because SSR flag was not injected.
+    */
+
     sendHtml(res, shell, true);
+
   }
+
 };
