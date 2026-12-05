@@ -221,15 +221,20 @@ module.exports = async function handler(req, res) {
     let html = shell;
 
     html = html.replace(
-      /(<div id="featured-wrap">)[\s\S]*?(<\/div>\s*<\/div>)/,
-      `$1${featuredHtml}$2`
-    );
+  /<div id="featured-wrap">[\s\S]*?<\/div>\s*<\/div>/,
+  `<div id="featured-wrap">${featuredHtml}</div>`
+);
 
     html = html.replace(
       /(<div class="articles-grid" id="articles-grid">)[\s\S]*?(<\/div>)/,
       `$1${gridHtml}$2`
     );
 
+    html = html.replace(
+  'loadPosts();',
+  'if (!window.__BLOG_SSR__) loadPosts();'
+);
+    
     // Mark the page as server-rendered.
     // The original browser loader will not overwrite the server-rendered cards.
     html = html.replace(
