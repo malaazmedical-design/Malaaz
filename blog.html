@@ -377,7 +377,9 @@ function sharePost(id, title, slug) {
   }
 }
 
-loadPosts();
+if (!window.__BLOG_SSR__) {
+  loadPosts();
+}
 </script>
 
 </body>
