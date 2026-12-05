@@ -411,25 +411,26 @@ module.exports = async function handler(req, res) {
   else
     pageDesc = 'استعرض مقدمي خدمات الكشف الطبي والتمريض والأشعة المنزلية في القاهرة والجيزة، وراجع بيانات الخدمات والأسعار المعروضة عبر ملاذ.';
 
-  // Canonical URLs: use clean service routes when there is no sub-service filter;
-  // keep service/sub-service filters in the canonical URL when they change results.
+    // Canonical URLs:
+  // All filtered service directory URLs point to the clean service page.
+  // Specialty and other filters do not create separate canonical URLs.
+
   const serviceSlug = serviceParam === 'كشف منزلي' ? 'كشف-منزلي'
     : serviceParam === 'تمريض منزلي' ? 'تمريض-منزلي'
     : serviceParam === 'أشعة منزلية' ? 'أشعة-منزلية'
     : '';
-  const areaSlug = (name) => encodeURIComponent(String(name).trim().replace(/\s+/g, '-'));
+
+  const areaSlug = (name) =>
+    encodeURIComponent(String(name).trim().replace(/\s+/g, '-'));
+
   let canonicalUrl;
-  if (serviceSlug && !subParam && areaParam) {
+
+  if (serviceSlug && areaParam) {
     canonicalUrl = `${BASE_URL}/${serviceSlug}/${areaSlug(areaParam)}`;
-  } else if (serviceSlug && !subParam) {
+  } else if (serviceSlug) {
     canonicalUrl = `${BASE_URL}/${serviceSlug}`;
   } else {
-    const directoryPath = `${BASE_URL}/مقدمو-الخدمة${areaParam ? '/' + areaSlug(areaParam) : ''}`;
-    const canonicalParams = new URLSearchParams();
-    if (serviceParam) canonicalParams.set('service', serviceParam);
-    if (subParam) canonicalParams.set('sub', subParam);
-    const canonicalQuery = canonicalParams.toString();
-    canonicalUrl = directoryPath + (canonicalQuery ? `?${canonicalQuery}` : '');
+    canonicalUrl = `${BASE_URL}/مقدمو-الخدمة${areaParam ? '/' + areaSlug(areaParam) : ''}`;
   }
 
   // Preserve the original visible H1 text and behavior exactly.
