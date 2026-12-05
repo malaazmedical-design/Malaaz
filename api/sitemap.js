@@ -36,6 +36,15 @@ function toCleanSlug(value) {
     .replace(/-+/g, '-')
     .replace(/^-+|-+$/g, '');
 }
+function encodePostSlug(value) {
+  let slug = String(value ?? '').trim();
+
+  try {
+    slug = decodeURIComponent(slug);
+  } catch (_) {}
+
+  return encodeURIComponent(slug);
+}
 
 function buildUrl(baseUrl, segments = []) {
   const encoded = segments
@@ -344,10 +353,10 @@ module.exports = async function handler(req, res) {
       if (!post.slug && !post.id) return;
 
       const postUrl = post.slug
-        ? buildUrl(BASE_URL, ['مقالات', post.slug])
-        : `${BASE_URL}/blog-post.html?id=${encodeURIComponent(
-            String(post.id).trim()
-          )}`;
+  ? `${buildUrl(BASE_URL, ['مقالات'])}/${encodePostSlug(post.slug)}`
+  : `${BASE_URL}/blog-post.html?id=${encodeURIComponent(
+      String(post.id).trim()
+    )}`;
 
       addUrl({
         loc: postUrl,
