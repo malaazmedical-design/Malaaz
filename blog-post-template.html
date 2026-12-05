@@ -278,7 +278,7 @@ async function loadPost() {
     document.getElementById('share-bar').style.display = 'flex';
 
     // حمّل مقالات ذات صلة
-    loadRelated(id, data.category);
+    loadRelated(data.id, data.category);
 
   } catch(e) { showError(); }
 }
