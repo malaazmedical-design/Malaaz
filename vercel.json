@@ -26,9 +26,9 @@
       "destination": "/api/render-post?slug=:slug"
     },
     {
-      "source": "/%D9%85%D9%82%D8%A7%D9%84%D8%A7%D8%AA",
-      "destination": "/blog.html"
-    },
+  "source": "/%D9%85%D9%82%D8%A7%D9%84%D8%A7%D8%AA",
+  "destination": "/api/render-blog"
+},
     {
       "source": "/blog-post.html",
       "destination": "/api/render-post"
