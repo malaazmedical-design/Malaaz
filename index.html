@@ -1939,7 +1939,8 @@ async function loadTestimonials() {
     return;
   }
   grid.innerHTML = data.map(t => renderTestiCard(t)).join('');
-
+}
+  
 function renderTestiCard(t) {
   const stars = '★'.repeat(t.rating || 5) + '☆'.repeat(5 - (t.rating || 5));
   return `<div class="testi-card" data-reveal>
