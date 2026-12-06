@@ -98,74 +98,55 @@
     "opens": "00:00",
     "closes": "23:59"
   }],
-  "priceRange": "500 – 1700 ج.م",
+  "priceRange": "200 – 3000 EGP",
   "currenciesAccepted": "EGP",
   "paymentAccepted": "Cash, InstaPay",
   "hasOfferCatalog": {
-    "@type": "OfferCatalog",
-    "name": "خدمات الرعاية الطبية المنزلية",
-    "itemListElement": [
-      {
-        "@type": "Offer",
-        "itemOffered": {
-          "@type": "MedicalTherapy",
-          "name": "كشف منزلي — أخصائي"
-        },
-        "priceSpecification": {
-          "@type": "PriceSpecification",
-          "minPrice": "1000",
-          "maxPrice": "1400",
-          "priceCurrency": "EGP"
-        }
+  "@type": "OfferCatalog",
+  "name": "خدمات ملاذ للرعاية الطبية المنزلية",
+  "itemListElement": [
+    {
+      "@type": "Offer",
+      "itemOffered": {
+        "@type": "Service",
+        "name": "كشف طبي منزلي"
       },
-      {
-        "@type": "Offer",
-        "itemOffered": {
-          "@type": "MedicalTherapy",
-          "name": "كشف منزلي — استشاري"
-        },
-        "priceSpecification": {
-          "@type": "PriceSpecification",
-          "minPrice": "1300",
-          "maxPrice": "1700",
-          "priceCurrency": "EGP"
-        }
-      },
-      {
-        "@type": "Offer",
-        "itemOffered": {
-          "@type": "MedicalTherapy",
-          "name": "تمريض منزلي"
-        },
-        "priceSpecification": {
-          "@type": "PriceSpecification",
-          "minPrice": "400",
-          "maxPrice": "1200",
-          "priceCurrency": "EGP"
-        }
-      },
-      {
-        "@type": "Offer",
-        "itemOffered": {
-          "@type": "MedicalTherapy",
-          "name": "أشعة منزلية"
-        },
-        "priceSpecification": {
-          "@type": "PriceSpecification",
-          "minPrice": "500",
-          "maxPrice": "1100",
-          "priceCurrency": "EGP"
-        }
+      "priceSpecification": {
+        "@type": "PriceSpecification",
+        "minPrice": 400,
+        "maxPrice": 3000,
+        "priceCurrency": "EGP"
       }
-    ]
-  },
-  "aggregateRating": {
-    "@type": "AggregateRating",
-    "ratingValue": "4.9",
-    "reviewCount": "12",
-    "bestRating": "5",
-    "worstRating": "1"
-  },
+    },
+    {
+      "@type": "Offer",
+      "itemOffered": {
+        "@type": "Service",
+        "name": "تمريض منزلي"
+      },
+      "priceSpecification": {
+        "@type": "PriceSpecification",
+        "minPrice": 200,
+        "maxPrice": 1800,
+        "priceCurrency": "EGP"
+      }
+    },
+    {
+      "@type": "Offer",
+      "itemOffered": {
+        "@type": "Service",
+        "name": "أشعة منزلية"
+      },
+      "priceSpecification": {
+        "@type": "PriceSpecification",
+        "minPrice": 300,
+        "maxPrice": 2600,
+        "priceCurrency": "EGP"
+      }
+    }
+  ]
+},
+  
   "sameAs": [
     "https://www.facebook.com/share/17iBWvQ9JJ/"
   ]
@@ -1720,21 +1701,6 @@ function setMeta(id, content) {
   }
 }
 
-async function updateSchemaRating() {
-  try {
-    const { data } = await sb.from('reviews').select('rating').eq('is_approved', true);
-    if (!data || !data.length) return;
-    const avg = (data.reduce((s, r) => s + r.rating, 0) / data.length).toFixed(1);
-    const schema = document.getElementById('schema-org');
-    if (schema) {
-      const json = JSON.parse(schema.textContent);
-      json.aggregateRating.ratingValue = avg;
-      json.aggregateRating.reviewCount = String(data.length);
-      schema.textContent = JSON.stringify(json, null, 2);
-    }
-  } catch(e) {}
-}
-
 // ============================================================
 // NAVIGATION
 // ============================================================
@@ -1973,9 +1939,6 @@ async function loadTestimonials() {
     return;
   }
   grid.innerHTML = data.map(t => renderTestiCard(t)).join('');
-  // Update Schema rating
-  await updateSchemaRating();
-}
 
 function renderTestiCard(t) {
   const stars = '★'.repeat(t.rating || 5) + '☆'.repeat(5 - (t.rating || 5));
