@@ -433,12 +433,21 @@ module.exports = async function handler(req, res) {
     canonicalUrl = `${BASE_URL}/مقدمو-الخدمة${areaParam ? '/' + areaSlug(areaParam) : ''}`;
   }
 
-  // Preserve the original visible H1 text and behavior exactly.
+    // Build visible H1 based on the selected service and area.
   let h1Text;
-  if (subParam && areaParam)      h1Text = `${serviceLabel} في ${esc(areaParam)}`;
-  else if (subParam)              h1Text = `${serviceLabel} في القاهرة والجيزة`;
-  else if (areaParam)             h1Text = `مقدمو الخدمة في ${esc(areaParam)}`;
-  else                            h1Text = 'أطباء وممرضون معتمدون';
+  if (subParam && areaParam) {
+    h1Text = `${serviceLabel} في ${esc(areaParam)}`;
+  } else if (subParam) {
+    h1Text = `${serviceLabel} في القاهرة والجيزة`;
+  } else if (serviceParam && areaParam) {
+    h1Text = `${serviceLabel} في ${esc(areaParam)}`;
+  } else if (serviceParam) {
+    h1Text = `${serviceLabel} في القاهرة والجيزة`;
+  } else if (areaParam) {
+    h1Text = `مقدمو الخدمة في ${esc(areaParam)}`;
+  } else {
+    h1Text = 'أطباء وممرضون معتمدون';
+  }
 
   // Keep empty result pages out of the index, but do not noindex a page
   // when the providers API failed and the result is therefore unknown.
@@ -669,7 +678,7 @@ __BOOKING_CSS__
   </div>
   <div class="page-tag">فريقنا الطبي</div>
   <h1 class="page-title">${h1Text}</h1>
-  <p class="page-sub">${subParam ? `قارن بين ${esc(serviceShort)} المتاحين واحجز مع اللي يناسبك` : 'قارن بين الأطباء والممرضين المتاحين واحجز مع اللي يناسبك'}</p>
+<p class="page-sub">${(serviceParam || subParam) ? `قارن بين ${esc(serviceShort)} المتاحين لـ ${esc(serviceLabel)} واحجز مع اللي يناسبك` : 'قارن بين الأطباء والممرضين المتاحين واحجز مع اللي يناسبك'}</p>
 </div>
 
 <!-- SEARCH BAR -->
