@@ -200,10 +200,10 @@ module.exports = async function handler(req, res) {
       '?select=id,slug,updated_at,created_at' +
       '&status=eq.published&order=id.asc';
 
-    const areasUrl =
-      `${SUPABASE_URL}/rest/v1/coverage_areas` +
-      '?select=name,created_at' +
-      '&is_active=eq.true&order=name.asc';
+   const areasUrl =
+  `${SUPABASE_URL}/rest/v1/coverage_areas` +
+  '?select=name,city,created_at' +
+  '&is_active=eq.true&order=name.asc';
 
     const providersUrl =
       `${SUPABASE_URL}/rest/v1/providers` +
@@ -309,46 +309,68 @@ module.exports = async function handler(req, res) {
       });
     });
 
-    areas.forEach(area => {
-      if (!area.name) return;
+    // تجميع المناطق المتشابهة إملائيًا مع الاحتفاظ بأفضل كتابة
+const uniqueAreas = new Map();
 
-      const areaProviders = activeProviders.filter(provider =>
-        servesArea(provider, area.name)
-      );
+function areaNameScore(name) {
+  return (String(name).match(/[أإآةى]/g) || []).length;
+}
 
-      if (areaProviders.length === 0) return;
+areas.forEach(area => {
+  if (!area.name) return;
 
-      const areaLastmod = getLatestDate([
+  if (!['القاهرة', 'الجيزة', 'الإسكندرية'].includes(area.city)) {
+    return;
+  }
+
+  const key = `${area.city}:${normalizeArabic(area.name)}`;
+  const existing = uniqueAreas.get(key);
+
+  if (
+    !existing ||
+    areaNameScore(area.name) > areaNameScore(existing.name)
+  ) {
+    uniqueAreas.set(key, area);
+  }
+});
+
+Array.from(uniqueAreas.values()).forEach(area => {
+  const areaProviders = activeProviders.filter(provider =>
+    servesArea(provider, area.name)
+  );
+
+  if (areaProviders.length === 0) return;
+
+  const areaLastmod = getLatestDate([
+    area.created_at,
+    ...areaProviders.map(provider => provider.created_at)
+  ]);
+
+  addUrl({
+    loc: buildUrl(BASE_URL, ['مقدمو-الخدمة', area.name]),
+    lastmod: areaLastmod,
+    changefreq: 'weekly',
+    priority: '0.85'
+  });
+
+  services.forEach(service => {
+    const matchingProviders = areaProviders.filter(provider =>
+      servesService(provider, service.name)
+    );
+
+    if (matchingProviders.length === 0) return;
+
+    addUrl({
+      loc: buildUrl(BASE_URL, [service.slug, area.name]),
+      lastmod: getLatestDate([
         area.created_at,
-        ...areaProviders.map(provider => provider.created_at)
-      ]);
-
-      addUrl({
-        loc: buildUrl(BASE_URL, ['مقدمو-الخدمة', area.name]),
-        lastmod: areaLastmod,
-        changefreq: 'weekly',
-        priority: '0.85'
-      });
-
-      services.forEach(service => {
-        const matchingProviders = areaProviders.filter(provider =>
-          servesService(provider, service.name)
-        );
-
-        if (matchingProviders.length === 0) return;
-
-        addUrl({
-          loc: buildUrl(BASE_URL, [service.slug, area.name]),
-          lastmod: getLatestDate([
-            area.created_at,
-            ...matchingProviders.map(provider => provider.created_at)
-          ]),
-          changefreq: 'weekly',
-          priority: service.priority
-        });
-      });
+        ...matchingProviders.map(provider => provider.created_at)
+      ]),
+      changefreq: 'weekly',
+      priority: service.priority
     });
-
+  });
+});
     posts.forEach(post => {
       if (!post.slug && !post.id) return;
 
