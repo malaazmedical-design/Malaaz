@@ -350,13 +350,16 @@ module.exports = async function handler(req, res) {
     sectionsHtml = `<div class="prov-empty">لا يوجد مقدمو خدمة في هذه المنطقة حالياً</div>`;
   }
 
-  // Build area options grouped by city
-  const cairo = (areas||[]).filter(a=>a.city==='القاهرة');
-  const giza  = (areas||[]).filter(a=>a.city==='الجيزة');
-  const areaOptions = `<option value="">كل المناطق</option>
-    <optgroup label="القاهرة">${cairo.map(a=>`<option value="${esc(a.name)}"${normalizeArabic(areaParam)===normalizeArabic(a.name)?' selected':''}>${esc(a.name)}</option>`).join('')}</optgroup>
-    <optgroup label="الجيزة">${giza.map(a=>`<option value="${esc(a.name)}"${normalizeArabic(areaParam)===normalizeArabic(a.name)?' selected':''}>${esc(a.name)}</option>`).join('')}</optgroup>`;
+ // Build area options grouped by city
+const cairo = (areas||[]).filter(a=>a.city==='القاهرة');
+const giza  = (areas||[]).filter(a=>a.city==='الجيزة');
+const alex  = (areas||[]).filter(a=>a.city==='الإسكندرية');
 
+const areaOptions = `<option value="">كل المناطق</option>
+  <optgroup label="القاهرة">${cairo.map(a=>`<option value="${esc(a.name)}"${normalizeArabic(areaParam)===normalizeArabic(a.name)?' selected':''}>${esc(a.name)}</option>`).join('')}</optgroup>
+  <optgroup label="الجيزة">${giza.map(a=>`<option value="${esc(a.name)}"${normalizeArabic(areaParam)===normalizeArabic(a.name)?' selected':''}>${esc(a.name)}</option>`).join('')}</optgroup>
+  <optgroup label="الإسكندرية">${alex.map(a=>`<option value="${esc(a.name)}"${normalizeArabic(areaParam)===normalizeArabic(a.name)?' selected':''}>${esc(a.name)}</option>`).join('')}</optgroup>`;
+ 
   // xray options
   const xrayOptions = (xraySubs||[]).map(s=>`<option value="${esc(s.name)}">${esc(s.name)}</option>`).join('');
 
@@ -388,30 +391,32 @@ module.exports = async function handler(req, res) {
   const providerCount = (providers || []).length;
   const countLabel = providerCount > 0 ? ` (${providerCount} متاح)` : '';
 
-  // Search metadata only. The visible page headings and copy below remain unchanged.
+   // Search metadata for Cairo, Giza, and Alexandria.
+  const coverageCities = 'القاهرة والجيزة والإسكندرية';
+
   let pageTitle;
   if (subParam && areaParam) pageTitle = `${serviceLabel} في ${areaParam} | ملاذ`;
-  else if (subParam) pageTitle = `${serviceLabel} بالقاهرة والجيزة | ملاذ`;
+  else if (subParam) pageTitle = `${serviceLabel} في ${coverageCities} | ملاذ`;
   else if (serviceParam && areaParam) pageTitle = `${serviceLabel} في ${areaParam} | ملاذ`;
-  else if (serviceParam) pageTitle = `${serviceLabel} بالقاهرة والجيزة | ملاذ`;
+  else if (serviceParam) pageTitle = `${serviceLabel} في ${coverageCities} | ملاذ`;
   else if (areaParam) pageTitle = `مقدمو الخدمات الطبية المنزلية في ${areaParam} | ملاذ`;
-  else pageTitle = 'مقدمو الخدمات الطبية المنزلية في القاهرة والجيزة | ملاذ';
+  else pageTitle = `مقدمو الخدمات الطبية المنزلية في ${coverageCities} | ملاذ`;
 
   let pageDesc;
   if (subParam && areaParam)
     pageDesc = `استعرض ${serviceLabel} في ${areaParam}${countLabel} عبر ملاذ. راجع بيانات مقدمي الخدمة وتفاصيل الخدمة والأسعار المعروضة قبل إرسال طلب الحجز.`;
   else if (subParam)
-    pageDesc = `استعرض ${serviceLabel} بالقاهرة والجيزة${countLabel} عبر ملاذ. راجع بيانات مقدمي الخدمة وتفاصيل الخدمة والأسعار المعروضة قبل الحجز.`;
+    pageDesc = `استعرض ${serviceLabel} في ${coverageCities}${countLabel} عبر ملاذ. راجع بيانات مقدمي الخدمة وتفاصيل الخدمة والأسعار المعروضة قبل الحجز.`;
   else if (serviceParam && areaParam)
     pageDesc = `استعرض ${serviceLabel} في ${areaParam}${countLabel} عبر ملاذ. تعرّف على مقدمي الخدمة وتفاصيل الخدمات والأسعار المعروضة.`;
   else if (serviceParam)
-    pageDesc = `استعرض ${serviceLabel} بالقاهرة والجيزة${countLabel} عبر ملاذ، وراجع بيانات مقدمي الخدمة وتفاصيل الخدمات المتاحة.`;
+    pageDesc = `استعرض ${serviceLabel} في ${coverageCities}${countLabel} عبر ملاذ، وراجع بيانات مقدمي الخدمة وتفاصيل الخدمات المتاحة.`;
   else if (areaParam)
     pageDesc = `استعرض مقدمي خدمات الكشف الطبي والتمريض والأشعة المنزلية في ${areaParam}${countLabel} عبر ملاذ.`;
   else
-    pageDesc = 'استعرض مقدمي خدمات الكشف الطبي والتمريض والأشعة المنزلية في القاهرة والجيزة، وراجع بيانات الخدمات والأسعار المعروضة عبر ملاذ.';
+    pageDesc = `استعرض مقدمي خدمات الكشف الطبي والتمريض والأشعة المنزلية في ${coverageCities}، وراجع بيانات الخدمات والأسعار المعروضة عبر ملاذ.`;
 
-    // Canonical URLs:
+  // Canonical URLs:
   // All filtered service directory URLs point to the clean service page.
   // Specialty and other filters do not create separate canonical URLs.
 
@@ -433,16 +438,16 @@ module.exports = async function handler(req, res) {
     canonicalUrl = `${BASE_URL}/مقدمو-الخدمة${areaParam ? '/' + areaSlug(areaParam) : ''}`;
   }
 
-    // Build visible H1 based on the selected service and area.
+  // Build visible H1 based on the selected service and area.
   let h1Text;
   if (subParam && areaParam) {
     h1Text = `${serviceLabel} في ${esc(areaParam)}`;
   } else if (subParam) {
-    h1Text = `${serviceLabel} في القاهرة والجيزة`;
+    h1Text = `${serviceLabel} في ${coverageCities}`;
   } else if (serviceParam && areaParam) {
     h1Text = `${serviceLabel} في ${esc(areaParam)}`;
   } else if (serviceParam) {
-    h1Text = `${serviceLabel} في القاهرة والجيزة`;
+    h1Text = `${serviceLabel} في ${coverageCities}`;
   } else if (areaParam) {
     h1Text = `مقدمو الخدمة في ${esc(areaParam)}`;
   } else {
@@ -720,20 +725,28 @@ ${(() => {
   const chipStyle = 'display:inline-block;padding:7px 14px;background:#fff;border:1px solid rgba(45,59,62,.15);border-radius:20px;font-size:13px;color:#2d3b3e;text-decoration:none;font-weight:500;white-space:nowrap;';
   const moreBtn = (id) => '<button onclick="var m=document.getElementById(\'' + id + '-more\');var b=document.getElementById(\'' + id + '-btn\');m.style.display=m.style.display===\'none\'?\'contents\':\'none\';b.textContent=m.style.display===\'none\'?\'عرض المزيد\':\'عرض أقل\';" id="' + id + '-btn" style="display:inline-block;padding:7px 14px;background:transparent;border:1px dashed rgba(45,59,62,.3);border-radius:20px;font-size:13px;color:#8a9499;cursor:pointer;font-weight:500;white-space:nowrap;">عرض المزيد</button>';
 
-  // AREAS column
-  let areasHtml = '';
-  if (serviceSlug && areas && areas.length) {
-    const SHOW = 4;
-    const cairoAreas = areas.filter(a=>a.city==='القاهرة'&&a.name!==areaParam);
-    const gizaAreas  = areas.filter(a=>a.city==='الجيزة'&&a.name!==areaParam);
-    const aChips = (arr) => arr.map(a=>'<a href="/' + serviceSlug + '/' + areaSlug(a.name) + '" style="' + chipStyle + '">' + esc(a.name) + '</a>').join('');
-    const renderGroup = (list, id, label) => {
-      if (!list.length) return '';
-      const vis = list.slice(0,SHOW), hid = list.slice(SHOW);
-      return '<div style="margin-bottom:14px;"><div style="font-size:11px;font-weight:600;color:#8a9499;text-align:right;margin-bottom:8px;">' + label + '</div><div style="display:flex;flex-wrap:wrap;gap:7px;justify-content:flex-end;align-items:center;">' + aChips(vis) + (hid.length ? '<span id="' + id + '-more" style="display:none;">' + aChips(hid) + '</span>' + moreBtn(id) : '') + '</div></div>';
-    };
-    areasHtml = '<div><h2 style="font-size:15px;font-weight:700;color:#2d3b3e;margin:0 0 16px;text-align:right;">' + serviceLabel + ' في مناطق أخرى</h2>' + renderGroup(cairoAreas,'cairo','القاهرة') + renderGroup(gizaAreas,'giza','الجيزة') + '</div>';
-  }
+ // AREAS column
+let areasHtml = '';
+if (serviceSlug && areas && areas.length) {
+  const SHOW = 4;
+  const cairoAreas = areas.filter(a=>a.city==='القاهرة'&&a.name!==areaParam);
+  const gizaAreas  = areas.filter(a=>a.city==='الجيزة'&&a.name!==areaParam);
+  const alexAreas  = areas.filter(a=>a.city==='الإسكندرية'&&a.name!==areaParam);
+
+  const aChips = (arr) => arr.map(a=>'<a href="/' + serviceSlug + '/' + areaSlug(a.name) + '" style="' + chipStyle + '">' + esc(a.name) + '</a>').join('');
+
+  const renderGroup = (list, id, label) => {
+    if (!list.length) return '';
+    const vis = list.slice(0,SHOW), hid = list.slice(SHOW);
+    return '<div style="margin-bottom:14px;"><div style="font-size:11px;font-weight:600;color:#8a9499;text-align:right;margin-bottom:8px;">' + label + '</div><div style="display:flex;flex-wrap:wrap;gap:7px;justify-content:flex-end;align-items:center;">' + aChips(vis) + (hid.length ? '<span id="' + id + '-more" style="display:none;">' + aChips(hid) + '</span>' + moreBtn(id) : '') + '</div></div>';
+  };
+
+  areasHtml = '<div><h2 style="font-size:15px;font-weight:700;color:#2d3b3e;margin:0 0 16px;text-align:right;">' + serviceLabel + ' في مناطق أخرى</h2>'
+    + renderGroup(cairoAreas,'cairo','القاهرة')
+    + renderGroup(gizaAreas,'giza','الجيزة')
+    + renderGroup(alexAreas,'alex','الإسكندرية')
+    + '</div>';
+}
 
   // SPECIALTIES column
   let specsHtml = '';
@@ -972,6 +985,7 @@ async function loadAreas() {
     areaSelect.innerHTML = '<option value="">اختر المنطقة *</option>';
     const cairo = data.filter(a => a.city === 'القاهرة');
     const giza  = data.filter(a => a.city === 'الجيزة');
+    const alex = data.filter(a => a.city === 'الإسكندرية');
     const addGroup = (label, list) => {
       if (!list.length) return;
       const grp = document.createElement('optgroup');
@@ -986,6 +1000,7 @@ async function loadAreas() {
     };
     addGroup('القاهرة', cairo);
     addGroup('الجيزة', giza);
+    addGroup('الإسكندرية', alex);
   } catch(e) {}
 }
 
