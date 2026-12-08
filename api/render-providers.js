@@ -416,9 +416,9 @@ const areaOptions = `<option value="">كل المناطق</option>
   else
     pageDesc = `استعرض مقدمي خدمات الكشف الطبي والتمريض والأشعة المنزلية في ${coverageCities}، وراجع بيانات الخدمات والأسعار المعروضة عبر ملاذ.`;
 
-  // Canonical URLs:
-  // All filtered service directory URLs point to the clean service page.
-  // Specialty and other filters do not create separate canonical URLs.
+    // Canonical URLs:
+  // Resolve alternative area spellings to the official active area name.
+  // Keep the requested URL and visible page content unchanged.
 
   const serviceSlug = serviceParam === 'كشف منزلي' ? 'كشف-منزلي'
     : serviceParam === 'تمريض منزلي' ? 'تمريض-منزلي'
@@ -428,14 +428,26 @@ const areaOptions = `<option value="">كل المناطق</option>
   const areaSlug = (name) =>
     encodeURIComponent(String(name).trim().replace(/\s+/g, '-'));
 
+   const canonicalAreaName = areaParam
+    ? ( (areas || [])
+        .filter(area =>
+          normalizeArabic(area.name) === normalizeArabic(areaParam)
+        )
+        .sort((a, b) =>
+          ((String(b.name).match(/[أإآةى]/g) || []).length) -
+          ((String(a.name).match(/[أإآةى]/g) || []).length)
+        )[0]?.name || areaParam
+      )
+    : '';
+
   let canonicalUrl;
 
-  if (serviceSlug && areaParam) {
-    canonicalUrl = `${BASE_URL}/${serviceSlug}/${areaSlug(areaParam)}`;
+  if (serviceSlug && canonicalAreaName) {
+    canonicalUrl = `${BASE_URL}/${serviceSlug}/${areaSlug(canonicalAreaName)}`;
   } else if (serviceSlug) {
     canonicalUrl = `${BASE_URL}/${serviceSlug}`;
   } else {
-    canonicalUrl = `${BASE_URL}/مقدمو-الخدمة${areaParam ? '/' + areaSlug(areaParam) : ''}`;
+    canonicalUrl = `${BASE_URL}/مقدمو-الخدمة${canonicalAreaName ? '/' + areaSlug(canonicalAreaName) : ''}`;
   }
 
   // Build visible H1 based on the selected service and area.
