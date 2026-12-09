@@ -393,26 +393,40 @@ const areaOptions = `<option value="">كل المناطق</option>
 
    // Search metadata for Cairo, Giza, and Alexandria.
   const coverageCities = 'القاهرة والجيزة والإسكندرية';
+  const canonicalAreaName = areaParam
+  ? (
+      (areas || [])
+        .filter(area =>
+          normalizeArabic(area.name) === normalizeArabic(areaParam)
+        )
+        .sort((a, b) =>
+          ((String(b.name).match(/[أإآةى]/g) || []).length) -
+          ((String(a.name).match(/[أإآةى]/g) || []).length)
+        )[0]?.name || areaParam
+    )
+  : '';
+
+const seoAreaName = canonicalAreaName || areaParam;
 
   let pageTitle;
-  if (subParam && areaParam) pageTitle = `${serviceLabel} في ${areaParam} | ملاذ`;
+  if (subParam && areaParam) pageTitle = `${serviceLabel} في ${seoAreaName} | ملاذ`;
   else if (subParam) pageTitle = `${serviceLabel} في ${coverageCities} | ملاذ`;
-  else if (serviceParam && areaParam) pageTitle = `${serviceLabel} في ${areaParam} | ملاذ`;
+  else if (serviceParam && areaParam) pageTitle = `${serviceLabel} في ${seoAreaName} | ملاذ`;
   else if (serviceParam) pageTitle = `${serviceLabel} في ${coverageCities} | ملاذ`;
-  else if (areaParam) pageTitle = `مقدمو الخدمات الطبية المنزلية في ${areaParam} | ملاذ`;
+  else if (areaParam) pageTitle = `مقدمو الخدمات الطبية المنزلية في ${seoAreaName} | ملاذ`;
   else pageTitle = `مقدمو الخدمات الطبية المنزلية في ${coverageCities} | ملاذ`;
 
   let pageDesc;
   if (subParam && areaParam)
-    pageDesc = `استعرض ${serviceLabel} في ${areaParam}${countLabel} عبر ملاذ. راجع بيانات مقدمي الخدمة وتفاصيل الخدمة والأسعار المعروضة قبل إرسال طلب الحجز.`;
+    pageDesc = `استعرض ${serviceLabel} في ${seoAreaName}${countLabel} عبر ملاذ. راجع بيانات مقدمي الخدمة وتفاصيل الخدمة والأسعار المعروضة قبل إرسال طلب الحجز.`;
   else if (subParam)
     pageDesc = `استعرض ${serviceLabel} في ${coverageCities}${countLabel} عبر ملاذ. راجع بيانات مقدمي الخدمة وتفاصيل الخدمة والأسعار المعروضة قبل الحجز.`;
   else if (serviceParam && areaParam)
-    pageDesc = `استعرض ${serviceLabel} في ${areaParam}${countLabel} عبر ملاذ. تعرّف على مقدمي الخدمة وتفاصيل الخدمات والأسعار المعروضة.`;
+    pageDesc = `استعرض ${serviceLabel} في ${seoAreaName}${countLabel} عبر ملاذ. تعرّف على مقدمي الخدمة وتفاصيل الخدمات والأسعار المعروضة.`;
   else if (serviceParam)
     pageDesc = `استعرض ${serviceLabel} في ${coverageCities}${countLabel} عبر ملاذ، وراجع بيانات مقدمي الخدمة وتفاصيل الخدمات المتاحة.`;
   else if (areaParam)
-    pageDesc = `استعرض مقدمي خدمات الكشف الطبي والتمريض والأشعة المنزلية في ${areaParam}${countLabel} عبر ملاذ.`;
+    pageDesc = `استعرض مقدمي خدمات الكشف الطبي والتمريض والأشعة المنزلية في ${seoAreaName}${countLabel} عبر ملاذ.`;
   else
     pageDesc = `استعرض مقدمي خدمات الكشف الطبي والتمريض والأشعة المنزلية في ${coverageCities}، وراجع بيانات الخدمات والأسعار المعروضة عبر ملاذ.`;
 
@@ -427,18 +441,6 @@ const areaOptions = `<option value="">كل المناطق</option>
 
   const areaSlug = (name) =>
     encodeURIComponent(String(name).trim().replace(/\s+/g, '-'));
-
-   const canonicalAreaName = areaParam
-    ? ( (areas || [])
-        .filter(area =>
-          normalizeArabic(area.name) === normalizeArabic(areaParam)
-        )
-        .sort((a, b) =>
-          ((String(b.name).match(/[أإآةى]/g) || []).length) -
-          ((String(a.name).match(/[أإآةى]/g) || []).length)
-        )[0]?.name || areaParam
-      )
-    : '';
 
   let canonicalUrl;
 
@@ -502,7 +504,7 @@ const areaOptions = `<option value="">كل المناطق</option>
       "itemListElement": [
         { "@type": "ListItem", "position": 1, "name": "الرئيسية", "item": BASE_URL + "/" },
         { "@type": "ListItem", "position": 2, "name": "مقدمو الخدمة", "item": BASE_URL + "/مقدمو-الخدمة" },
-        ...(areaParam ? [{ "@type": "ListItem", "position": 3, "name": areaParam, "item": canonicalUrl }] : [])
+        ...(areaParam ? [{ "@type": "ListItem", "position": 3, "name": seoAreaName, "item": canonicalUrl }] : [])
       ]
     }
   };
