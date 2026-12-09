@@ -739,13 +739,48 @@ ${(() => {
   const chipStyle = 'display:inline-block;padding:7px 14px;background:#fff;border:1px solid rgba(45,59,62,.15);border-radius:20px;font-size:13px;color:#2d3b3e;text-decoration:none;font-weight:500;white-space:nowrap;';
   const moreBtn = (id) => '<button onclick="var m=document.getElementById(\'' + id + '-more\');var b=document.getElementById(\'' + id + '-btn\');m.style.display=m.style.display===\'none\'?\'contents\':\'none\';b.textContent=m.style.display===\'none\'?\'عرض المزيد\':\'عرض أقل\';" id="' + id + '-btn" style="display:inline-block;padding:7px 14px;background:transparent;border:1px dashed rgba(45,59,62,.3);border-radius:20px;font-size:13px;color:#8a9499;cursor:pointer;font-weight:500;white-space:nowrap;">عرض المزيد</button>';
 
- // AREAS column
-let areasHtml = '';
-if (serviceSlug && areas && areas.length) {
-  const SHOW = 4;
-  const cairoAreas = areas.filter(a=>a.city==='القاهرة'&&a.name!==areaParam);
-  const gizaAreas  = areas.filter(a=>a.city==='الجيزة'&&a.name!==areaParam);
-  const alexAreas  = areas.filter(a=>a.city==='الإسكندرية'&&a.name!==areaParam);
+   // AREAS column
+  let areasHtml = '';
+  if (serviceSlug && areas && areas.length) {
+    const SHOW = 4;
+
+    const areaNameScore = (name) =>
+      (String(name).match(/[أإآةى]/g) || []).length;
+
+    const uniqueAreas = new Map();
+
+    areas.forEach(area => {
+      if (!area.name) return;
+
+      const key = `${area.city}:${normalizeArabic(area.name)}`;
+      const existing = uniqueAreas.get(key);
+
+      if (
+        !existing ||
+        areaNameScore(area.name) > areaNameScore(existing.name)
+      ) {
+        uniqueAreas.set(key, area);
+      }
+    });
+
+    const canonicalAreas = Array.from(uniqueAreas.values());
+
+    const currentAreaKey = normalizeArabic(areaParam);
+
+    const cairoAreas = canonicalAreas.filter(a =>
+      a.city === 'القاهرة' &&
+      normalizeArabic(a.name) !== currentAreaKey
+    );
+
+    const gizaAreas = canonicalAreas.filter(a =>
+      a.city === 'الجيزة' &&
+      normalizeArabic(a.name) !== currentAreaKey
+    );
+
+    const alexAreas = canonicalAreas.filter(a =>
+      a.city === 'الإسكندرية' &&
+      normalizeArabic(a.name) !== currentAreaKey
+    );
 
   const aChips = (arr) => arr.map(a=>'<a href="/' + serviceSlug + '/' + areaSlug(a.name) + '" style="' + chipStyle + '">' + esc(a.name) + '</a>').join('');
 
