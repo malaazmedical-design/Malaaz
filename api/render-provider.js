@@ -538,10 +538,12 @@ module.exports = async function handler(req, res) {
     const grade = provider.grade || '';
     const available = provider.is_available === true;
 
-    const canonicalSlug = safeDecode(slug).trim();
-    const canonicalUrl =
-      `${BASE_URL}/مقدم-الخدمة/${encodeURIComponent(canonicalSlug)}`;
+    const canonicalSlug =
+  `${String(providerName || 'مقدم-الخدمة').trim().replace(/\s+/g, '-')}-${provider.id}`;
 
+const canonicalUrl =
+  `${BASE_URL}/مقدم-الخدمة/${encodeURIComponent(canonicalSlug)}`;
+    
     const pageTitle = `${providerName} - ${specialty} | ملاذ`;
 
     const pageDescription =
