@@ -2132,7 +2132,11 @@ async function viewProviderProfile(providerId) {
     .select('sub_service_id, custom_price, sub_services(name, service_name, duration, price_min, price_min_specialist, price_min_consultant)')
     .eq('provider_id', providerId)
     .eq('is_active', true);
-
+if (psError) {
+  console.error('PROVIDER_SERVICES_QUERY_ERROR:', psError);
+}
+console.log('PROVIDER_SERVICES_DATA:', psRaw);
+  
   const isConsultant = (provider.grade || '') === 'استشاري';
   const provSvcs = (provSvcsRaw || []).map(ps => {
     const sub = ps.sub_services;
@@ -2958,11 +2962,15 @@ async function openProviderBooking(provData) {
   // جلب الخدمات الفرعية التي يقدمها هذا المقدم وأسعاره الخاصة
   let provSvcs = [];
   try {
-    const { data: psRaw } = await sb
+    const { data: psRaw, error: psError } = await sb
       .from('provider_services')
       .select('sub_service_id, custom_price, sub_services(name, service_name, duration, price_min, price_min_specialist, price_min_consultant)')
       .eq('provider_id', provider.id)
       .eq('is_active', true);
+    if (psError) {
+  console.error('PROVIDER_SERVICES_QUERY_ERROR:', psError);
+}
+console.log('PROVIDER_SERVICES_DATA:', psRaw);
     const isConsultant = (provider.grade || '') === 'استشاري';
     provSvcs = (psRaw || []).map(ps => {
       const sub = ps.sub_services;
