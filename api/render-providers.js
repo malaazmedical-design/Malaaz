@@ -220,7 +220,8 @@ function buildCard(p) {
   const bookBtn = p.is_available
     ? `<button class="prov-book-btn" onclick="openProviderPage('${esc(p.id)}','${esc(p.name).replace(/'/g,"\\'")}')">احجز الآن <i class="fas fa-arrow-left"></i></button>`
     : `<button class="prov-book-btn" disabled style="opacity:.5;cursor:not-allowed">غير متاح</button>`;
-
+  const profileSlug = `${String(p.name || 'مقدم-الخدمة').trim().replace(/\s+/g, '-')}-${p.id}`;
+  const profileUrl = `/مقدم-الخدمة/${encodeURIComponent(profileSlug)}`;
   return `<div class="prov-card">
   <div class="prov-card-head">
     <div class="prov-ava">${photoHtml}</div>
@@ -229,14 +230,14 @@ function buildCard(p) {
       <div class="prov-spec">${specText}</div>
     </div>
   </div>
-  <div class="prov-stars">${starsHtml}</div>
+    <div class="prov-stars">${starsHtml}</div>
   <div class="prov-avail ${p.is_available?'avail-yes':'avail-no'}">${p.is_available?'● متاح الآن':'○ غير متاح حالياً'}</div>
   ${bioText ? `<div class="prov-bio">${esc(bioText)}</div>` : ''}
   <div style="flex:1"></div>
   ${p.price ? `<div class="prov-price">ابتداء من <strong>${esc(String(p.price))}</strong> ج.م</div>` : ''}
   <div class="prov-actions">
     ${bookBtn}
-    <button class="prov-profile-btn" onclick="viewProfile('${esc(p.id)}')">خدماته وأسعاره</button>
+    <a class="prov-profile-btn" href="${profileUrl}" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">خدماته وأسعاره</a>
   </div>
 </div>`;
 }
