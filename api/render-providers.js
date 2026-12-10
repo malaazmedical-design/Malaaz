@@ -697,7 +697,7 @@ __BOOKING_CSS__
   </div>
   <div class="page-tag">فريقنا الطبي</div>
   <h1 class="page-title">${h1Text}</h1>
-<p class="page-sub">${(serviceParam || subParam) ? `قارن بين مقدمي الخدمة المتاحين لخدمة ${esc(serviceLabel)} في ${areaParam ? esc(areaParam) : 'القاهرة والجيزة'} واحجز مع اللي يناسبك` : 'قارن بين الأطباء والممرضين المتاحين واحجز مع اللي يناسبك'}</p>
+<p class="page-sub">${(serviceParam || subParam) ? `قارن بين مقدمي الخدمة المتاحين لخدمة ${esc(serviceLabel)} في ${areaParam ? esc(seoAreaName) : 'القاهرة والجيزة'} واحجز مع اللي يناسبك` : 'قارن بين الأطباء والممرضين المتاحين واحجز مع اللي يناسبك'}</p>
 </div>
 
 <!-- SEARCH BAR -->
