@@ -2976,7 +2976,10 @@ async function openProviderBooking(provData) {
         price_min:    sub.price_min,
       };
     }).filter(Boolean);
-  } catch(e) { provSvcs = []; }
+ } catch(e) {
+  console.error('Provider services booking error:', e);
+  provSvcs = [];
+}
 
   // بناء محتوى الـ modal الخاص بمقدم الخدمة
   let existingProvModal = document.getElementById('provider-booking-modal');
