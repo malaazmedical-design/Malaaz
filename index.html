@@ -3023,7 +3023,7 @@ console.log('PROVIDER_SERVICES_DATA:', psRaw);
         <div style="font-size:12px;font-weight:700;color:rgba(255,255,255,.4);margin-bottom:8px;letter-spacing:1px">${svcIcons[svcName]||'🔧'} ${sanitize(svcName)}</div>
         ${subs.map(ps => {
           const price = ps.custom_price || ps.price_min || 0;
-          const rangeText = ps.price_min ? `<span style="font-size:10px;color:rgba(255,255,255,.3)"> (نطاق: ${ps.price_min}–${ps.price_max})</span>` : '';
+const rangeText = '';
           return `<div class="prov-sub-item" onclick="selectProviderSub('${sanitize(svcName)}','${sanitize(ps.sub_name)}',${price},${JSON.stringify({id:provider.id,name:provider.name,email:provider.email,service_type:provider.service_type,specialty:provider.specialty,grade:provider.grade}).replace(/"/g,'&quot;')})"
             style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:rgba(255,255,255,.04);
             border:1.5px solid rgba(255,255,255,.1);border-radius:12px;cursor:pointer;margin-bottom:8px;transition:all .2s"
