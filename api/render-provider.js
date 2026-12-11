@@ -515,11 +515,22 @@ module.exports = async function handler(req, res) {
       data = await fetchProviderFromDatabase(providerId);
     }
 
-    if (!data || !data.provider) {
-      return res.status(404).send('مقدم الخدمة غير موجود');
-    }
+  if (!data || !data.provider) {
+  return res.status(404).send('مقدم الخدمة غير موجود');
+}
 
-    const provider = data.provider;
+// Refresh reviews from Supabase when using Snapshot
+if (data.source === 'snapshot') {
+  const freshReviews = await supaFetch(
+    `reviews?select=provider_id,client_name,rating,text,created_at&provider_id=eq.${encodeURIComponent(providerId)}&is_approved=eq.true&order=created_at.desc&limit=10`
+  );
+
+  if (freshReviews.ok) {
+    data.reviews = freshReviews.data;
+  }
+}
+
+const provider = data.provider;
 
     const services = buildProviderServices(data);
     const rating = calculateRating(data.reviews);
