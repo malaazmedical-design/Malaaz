@@ -1850,8 +1850,9 @@ function toggleProfileAreas(button) {
 
   button.textContent = isHidden
     ? 'عرض أقل'
-    : `عرض المزيد (${extra.children.length})`;
+    : 'عرض المزيد (' + extra.children.length + ')';
 }
+
 </script>
 
 </body>
