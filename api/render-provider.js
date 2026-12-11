@@ -1425,7 +1425,17 @@ __BOOKING_CSS__
           <i class="fas ${available ? 'fa-circle-check' : 'fa-circle-minus'}"></i>
           ${available ? 'متاح لاستقبال الحجوزات' : 'غير متاح حالياً'}
         </div>
+<div class="profile-stats" id="profileStats" style="display:none;">
+  <div class="profile-stat">
+    <i class="fas fa-eye"></i>
+    <span><strong id="profileViews">0</strong> مشاهدة</span>
+  </div>
 
+  <div class="profile-stat">
+    <i class="fas fa-calendar-check"></i>
+    <span><strong id="profileBookings">0</strong> حجز مكتمل</span>
+  </div>
+</div>
       </div>
     </div>
 
