@@ -1362,6 +1362,69 @@ footer{
 
 /* Booking modal CSS injected at runtime */
 __BOOKING_CSS__
+.profile-stats {
+  display: flex;
+  gap: 12px;
+  margin-top: 14px;
+  width: 100%;
+  direction: rtl;
+}
+
+.profile-stat {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px;
+  background: rgba(255,255,255,.07);
+  border: 1px solid rgba(201,168,76,.25);
+  border-radius: 12px;
+  color: #fff;
+  min-width: 0;
+}
+.profile-stat i {
+  font-size: 19px;
+  color: var(--accent);
+}
+
+.profile-stat span {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  font-size: 11px;
+  color: rgba(255,255,255,.65);
+  white-space: nowrap;
+}
+
+.profile-stat strong {
+  font-size: 18px;
+  font-weight: 900;
+  color: #fff;
+}
+@media (max-width: 480px) {
+  .profile-stats {
+    gap: 8px;
+  }
+
+  .profile-stat {
+    padding: 10px 7px;
+    gap: 7px;
+  }
+
+  .profile-stat i {
+    font-size: 16px;
+  }
+
+  .profile-stat strong {
+    font-size: 16px;
+  }
+
+  .profile-stat span {
+    font-size: 10px;
+  }
+}
 </style>
 </head>
 
