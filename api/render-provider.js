@@ -360,12 +360,42 @@ function renderAreas(areas) {
     return '<span class="muted-text">لم يتم تحديد المناطق بعد</span>';
   }
 
-  return areas.map(area =>
+  const visibleAreas = areas.slice(0, 6);
+  const remainingAreas = areas.slice(6);
+
+  const chips = list => list.map(area =>
     `<span class="area-chip">
       <i class="fas fa-location-dot"></i>
       ${esc(area.name)}
     </span>`
   ).join('');
+
+  if (!remainingAreas.length) {
+    return chips(visibleAreas);
+  }
+
+  return `
+    <div class="areas-chips">
+      ${chips(visibleAreas)}
+      <div class="areas-extra" hidden>
+        ${chips(remainingAreas)}
+      </div>
+    </div>
+    <button type="button" class="areas-toggle"
+      onclick="toggleProfileAreas(this)">
+      عرض المزيد (${remainingAreas.length})
+    </button>
+  `;
+}
+function toggleProfileAreas(button) {
+  const extra = button.previousElementSibling.querySelector('.areas-extra');
+  const isHidden = extra.hidden;
+
+  extra.hidden = !isHidden;
+
+  button.textContent = isHidden
+    ? 'عرض أقل'
+    : `عرض المزيد (${extra.children.length})`;
 }
 
 
@@ -962,6 +992,32 @@ nav{
 
 .area-chip i{
   color:var(--accent);
+}
+.areas-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.areas-extra {
+  display: contents;
+}
+
+.areas-extra[hidden] {
+  display: none;
+}
+
+.areas-toggle {
+  margin-top: 12px;
+  padding: 6px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 20px;
+  background: transparent;
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 /* SERVICES */
