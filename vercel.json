@@ -72,6 +72,17 @@
   ],
   "redirects": [
     {
+  "source": "/:path*",
+  "has": [
+    {
+      "type": "host",
+      "value": "malaaz-plum.vercel.app"
+    }
+  ],
+  "destination": "https://www.malaaz.app/:path*",
+  "permanent": true
+},
+    {
       "source": "/provider",
       "destination": "/provider.html",
       "permanent": false
