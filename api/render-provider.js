@@ -1662,7 +1662,7 @@ __BOOKING_CSS__
 <footer>
   <div class="footer-logo">ملاذ</div>
 
-  منصة رعاية طبية منزلية متكاملة
+   رعاية طبية منزلية متكاملة
 
   <div class="footer-links">
     <a href="/">الرئيسية</a>
