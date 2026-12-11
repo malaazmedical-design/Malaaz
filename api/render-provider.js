@@ -387,17 +387,6 @@ function renderAreas(areas) {
     </button>
   `;
 }
-function toggleProfileAreas(button) {
-  const extra = button.previousElementSibling.querySelector('.areas-extra');
-  const isHidden = extra.hidden;
-
-  extra.hidden = !isHidden;
-
-  button.textContent = isHidden
-    ? 'عرض أقل'
-    : `عرض المزيد (${extra.children.length})`;
-}
-
 
 // ============================================
 // Render services
@@ -1853,7 +1842,16 @@ document.querySelectorAll('[data-book-service]').forEach(button => {
     });
   });
 });
+function toggleProfileAreas(button) {
+  const extra = button.previousElementSibling.querySelector('.areas-extra');
+  const isHidden = extra.hidden;
 
+  extra.hidden = !isHidden;
+
+  button.textContent = isHidden
+    ? 'عرض أقل'
+    : `عرض المزيد (${extra.children.length})`;
+}
 </script>
 
 </body>
