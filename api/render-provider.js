@@ -1635,6 +1635,57 @@ const profileProvider = {
   grade: ${safeJson(grade)},
   is_available: ${available}
 };
+// Load provider profile statistics
+(async function loadProfileStats() {
+  const storageKey = 'malaaz_profile_view_' + profileProvider.id;
+
+  function displayStats(stats) {
+    document.getElementById('profileViews').textContent =
+      Number(stats.views_count || 0).toLocaleString('ar-EG');
+
+    document.getElementById('profileBookings').textContent =
+      Number(stats.completed_bookings || 0).toLocaleString('ar-EG');
+
+    document.getElementById('profileStats').style.display = 'flex';
+  }
+
+  try {
+    const cached = sessionStorage.getItem(storageKey);
+
+    if (cached) {
+      displayStats(JSON.parse(cached));
+      return;
+    }
+
+    const response = await fetch(
+      ${safeJson(SUPABASE_URL)} + '/rest/v1/rpc/track_provider_profile_view',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': ${safeJson(SUPABASE_KEY)},
+          'Authorization': 'Bearer ' + ${safeJson(SUPABASE_KEY)}
+        },
+        body: JSON.stringify({
+          p_provider_id: profileProvider.id
+        })
+      }
+    );
+
+    if (!response.ok) throw new Error('Stats request failed');
+
+    const result = await response.json();
+    const stats = Array.isArray(result) ? result[0] : result;
+
+    if (!stats) return;
+
+    sessionStorage.setItem(storageKey, JSON.stringify(stats));
+    displayStats(stats);
+
+  } catch (error) {
+    console.error('Profile stats error:', error);
+  }
+})();
 
 function openProfileBooking() {
   if (!profileProvider.is_available) return;
