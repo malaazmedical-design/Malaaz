@@ -503,13 +503,33 @@ else if (serviceParam)
       }))
     },
     "breadcrumb": {
-      "@type": "BreadcrumbList",
-      "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "الرئيسية", "item": BASE_URL + "/" },
-        { "@type": "ListItem", "position": 2, "name": "مقدمو الخدمة", "item": BASE_URL + "/مقدمو-الخدمة" },
-        ...(areaParam ? [{ "@type": "ListItem", "position": 3, "name": seoAreaName, "item": canonicalUrl }] : [])
-      ]
-    }
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "الرئيسية",
+      "item": BASE_URL + "/"
+    },
+    ...(serviceSlug ? [{
+      "@type": "ListItem",
+      "position": 2,
+      "name": serviceLabel,
+      "item": BASE_URL + "/" + serviceSlug
+    }] : [{
+      "@type": "ListItem",
+      "position": 2,
+      "name": "مقدمو الخدمة",
+      "item": BASE_URL + "/مقدمو-الخدمة"
+    }]),
+    ...(areaParam ? [{
+      "@type": "ListItem",
+      "position": 3,
+      "name": seoAreaName,
+      "item": canonicalUrl
+    }] : [])
+  ]
+}
   };
   const schema = JSON.stringify(schemaObj);
 
