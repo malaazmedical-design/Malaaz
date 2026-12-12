@@ -424,8 +424,10 @@ const seoAreaName = canonicalAreaName || areaParam;
     pageDesc = `استعرض ${serviceLabel} في ${coverageCities}${countLabel} عبر ملاذ. راجع بيانات مقدمي الخدمة وتفاصيل الخدمة والأسعار المعروضة قبل الحجز.`;
   else if (serviceParam && areaParam)
     pageDesc = `استعرض ${serviceLabel} في ${seoAreaName}${countLabel} عبر ملاذ. تعرّف على مقدمي الخدمة وتفاصيل الخدمات والأسعار المعروضة.`;
-  else if (serviceParam)
-    pageDesc = `استعرض ${serviceLabel} في ${coverageCities}${countLabel} عبر ملاذ، وراجع بيانات مقدمي الخدمة وتفاصيل الخدمات المتاحة.`;
+ else if (serviceParam === 'تمريض منزلي' && !areaParam && !subParam)
+  pageDesc = 'تمريض منزلي في القاهرة والجيزة والإسكندرية. قارن بين مقدمي خدمات التمريض، وتعرّف على أنواع الرعاية والأسعار، واختر الممرض المناسب لاحتياجاتك واطلب زيارة منزلية مع ملاذ.';
+else if (serviceParam)
+  pageDesc = `استعرض ${serviceLabel} في ${coverageCities}${countLabel} عبر ملاذ، وراجع بيانات مقدمي الخدمة وتفاصيل الخدمات المتاحة.`;
   else if (areaParam)
     pageDesc = `استعرض مقدمي خدمات الكشف الطبي والتمريض والأشعة المنزلية في ${seoAreaName}${countLabel} عبر ملاذ.`;
   else
@@ -698,7 +700,11 @@ __BOOKING_CSS__
   </div>
   <div class="page-tag">فريقنا الطبي</div>
   <h1 class="page-title">${h1Text}</h1>
-<p class="page-sub">${(serviceParam || subParam) ? `قارن بين مقدمي الخدمة المتاحين لخدمة ${esc(serviceLabel)} في ${areaParam ? esc(seoAreaName) : 'القاهرة والجيزة'} واحجز مع اللي يناسبك` : 'قارن بين الأطباء والممرضين المتاحين واحجز مع اللي يناسبك'}</p>
+<p class="page-sub">${serviceParam === 'تمريض منزلي' && !areaParam && !subParam
+  ? 'بتدور على تمريض منزلي في القاهرة أو الجيزة أو الإسكندرية؟ مع ملاذ، تقدر تقارن بين مقدمي خدمات التمريض، وتتعرّف على الخدمات والأسعار المتاحة، وتختار مقدم الخدمة المناسب لاحتياجاتك وتطلب زيارة تمريض في منزلك بسهولة.'
+  : (serviceParam || subParam)
+    ? `قارن بين مقدمي الخدمة المتاحين لخدمة ${esc(serviceLabel)} في ${areaParam ? esc(seoAreaName) : 'القاهرة والجيزة'} واحجز مع اللي يناسبك`
+    : 'قارن بين الأطباء والممرضين المتاحين واحجز مع اللي يناسبك'}</p>
 </div>
 
 <!-- SEARCH BAR -->
