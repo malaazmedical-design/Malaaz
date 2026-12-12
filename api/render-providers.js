@@ -484,6 +484,16 @@ else if (serviceParam)
     "@type": "CollectionPage",
     "name": pageTitle,
     "description": pageDesc,
+    "about": serviceSlug ? {
+  "@type": "Service",
+  "name": serviceLabel,
+  "serviceType": serviceLabel,
+  "areaServed": [
+    { "@type": "City", "name": "القاهرة" },
+    { "@type": "City", "name": "الجيزة" },
+    { "@type": "City", "name": "الإسكندرية" }
+  ]
+} : undefined,
     "url": canonicalUrl,
     "inLanguage": "ar-EG",
     "publisher": {
