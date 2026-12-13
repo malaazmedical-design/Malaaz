@@ -207,7 +207,7 @@ module.exports = async function handler(req, res) {
 
     const providersUrl =
       `${SUPABASE_URL}/rest/v1/providers` +
-      '?select=id,service_type,areas,created_at' +
+      '?select=id,name,service_type,areas,created_at' +
       '&status=eq.active&order=id.asc';
 
     const [posts, areas, providers] = await Promise.all([
@@ -282,6 +282,19 @@ module.exports = async function handler(req, res) {
     ];
 
     staticPages.forEach(addUrl);
+    activeProviders.forEach(provider => {
+  if (!provider.id || !provider.name) return;
+
+  const slug =
+    `${String(provider.name).trim().replace(/\s+/g, '-')}-${provider.id}`;
+
+  addUrl({
+    loc: `${BASE_URL}/مقدم-الخدمة/${encodeURIComponent(slug)}`,
+    lastmod: provider.created_at,
+    changefreq: 'weekly',
+    priority: '0.75'
+  });
+});
 
     if (activeProviders.length > 0) {
       addUrl({
