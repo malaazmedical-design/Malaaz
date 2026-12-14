@@ -603,11 +603,8 @@ const areaDescription =
     "url": canonicalUrl,
     "inLanguage": "ar-EG",
     "publisher": {
-      "@type": "Organization",
-      "name": "ملاذ | Malaaz",
-      "url": BASE_URL,
-      "telephone": "+201039097982"
-    },
+  "@id": "https://www.malaaz.app/#organization"
+},
     "mainEntity": {
       "@type": "ItemList",
       "numberOfItems": providerCount,
