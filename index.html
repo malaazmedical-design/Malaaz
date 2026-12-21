@@ -1925,8 +1925,8 @@ async function loadServices() {
 // ============================================================
 let allDocs = [];
 async function loadDoctors() {
-  const { data } = await sb.from('providers').select('*').eq('status','active');
-  allDocs = data || [];
+  const { data } = await sb.from('public_providers').select('*').eq('status','active');
+allDocs = data || [];
   // جيب التقييمات الحقيقية المعتمدة واحسب المتوسط + العدد لكل مقدم
   try {
     const { data: revs } = await sb.from('reviews').select('provider_id,rating').eq('is_approved', true);
