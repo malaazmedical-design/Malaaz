@@ -240,7 +240,7 @@ async function fetchProviderFromDatabase(providerId) {
   const id = encodeURIComponent(providerId);
 
   const providerResult = await supaFetch(
-    `providers?select=*&id=eq.${id}&status=eq.active&limit=1`
+    `public_providers?select=*&id=eq.${id}&status=eq.active&limit=1`
   );
 
   if (!providerResult.ok) {
