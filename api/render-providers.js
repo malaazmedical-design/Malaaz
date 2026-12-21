@@ -21,7 +21,7 @@ async function viewProfile(id) {
   const [provArr, provSvcsRaw, provReviews] = await Promise.all([
     _provCache[id]
       ? Promise.resolve([_provCache[id]])
-      : sf('providers?select=*&id=eq.'+encodeURIComponent(id)),
+      : sf('public_providers?select=*&id=eq.'+encodeURIComponent(id)),
     sf('provider_services?select=sub_service_id,custom_price,sub_services(name,service_name,duration,price_min,price_min_specialist,price_min_consultant)&provider_id=eq.'+encodeURIComponent(id)+'&is_active=eq.true'),
     sf('reviews?select=client_name,rating,text&provider_id=eq.'+encodeURIComponent(id)+'&is_approved=eq.true&limit=5'),
   ]);
@@ -251,7 +251,7 @@ module.exports = async function handler(req, res) {
   // Build providers query — service_type filtered server-side when serviceParam present.
   // Area matching is done locally using exact normalized area tokens.
   const buildProvidersQuery = () => {
-    let q = `providers?select=*&status=eq.active`;
+    let q = `public_providers?select=*&status=eq.active`;
     if (serviceParam) q += `&service_type=eq.${encodeURIComponent(serviceParam)}`;
     q += `&order=is_available.desc,name.asc`;
     return q;
