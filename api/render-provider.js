@@ -567,6 +567,9 @@ const provider = data.provider;
     const specialty = provider.specialty || serviceType;
     const grade = provider.grade || '';
     const available = provider.is_available === true;
+    const displayName = serviceType === 'كشف منزلي'
+  ? (/^(د\.?\s*)/.test(providerName) ? providerName : `د. ${providerName}`)
+  : providerName;
 
     const canonicalSlug =
   `${String(providerName || 'مقدم-الخدمة').trim().replace(/\s+/g, '-')}-${provider.id}`;
@@ -574,11 +577,11 @@ const provider = data.provider;
 const canonicalUrl =
   `${BASE_URL}/مقدم-الخدمة/${encodeURIComponent(canonicalSlug)}`;
     
-    const pageTitle = `${providerName} - ${specialty} | ملاذ`;
+    const pageTitle = `${displayName} - ${grade} ${specialty} | ملاذ`;
 
     const pageDescription =
-      `تعرف على ${providerName}، ${grade} ${specialty}.`
-      + ` راجع الخدمات والأسعار والمناطق المتاحة واحجز عبر ملاذ.`;
+      `تعرف على ${displayName}، ${grade} ${specialty}.`
+      + ` استعرض الخدمات والأسعار والمناطق المتاحة، واحجز من خلال تطبيق ملاذ بسهولة.`;
 
     const photoHtml = photoUrl
       ? `<img src="${esc(photoUrl)}" alt="${esc(providerName)}" class="provider-photo">`
