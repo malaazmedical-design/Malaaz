@@ -531,7 +531,74 @@ h1 span.accent{color:var(--accent);}
 .bm-input::placeholder{color:rgba(255,255,255,.3);}
 .bm-input option{background:var(--dark2);color:#fff;}
 .bm-section-title{font-size:11px;font-weight:700;letter-spacing:1px;color:rgba(255,255,255,.4);margin-bottom:10px;text-transform:uppercase;}
+/* Searchable Booking Area Picker */
+.bm-area-picker {
+  position: relative;
+  margin-bottom: 12px;
+}
 
+.bm-area-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: right;
+  cursor: pointer;
+  margin-bottom: 0;
+}
+
+.bm-area-trigger span:first-child {
+  color: rgba(255,255,255,.75);
+}
+
+.bm-area-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  left: 0;
+  z-index: 9999;
+  background: var(--dark2);
+  border: 1px solid rgba(201,168,76,.3);
+  border-radius: 12px;
+  padding: 10px;
+  max-height: 300px;
+  overflow-y: auto;
+  box-shadow: 0 12px 30px rgba(0,0,0,.35);
+}
+
+.bm-area-menu .bm-input {
+  margin-bottom: 10px;
+  background: rgba(255,255,255,.08);
+}
+
+.bm-area-city {
+  padding: 9px 10px 5px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 800;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+  margin-top: 5px;
+}
+
+.bm-area-option {
+  padding: 9px 12px;
+  color: rgba(255,255,255,.85);
+  font-size: 13px;
+  cursor: pointer;
+  border-radius: 7px;
+  transition: background .15s;
+}
+
+.bm-area-option:hover {
+  background: rgba(201,168,76,.13);
+  color: var(--accent);
+}
+
+.bm-area-empty {
+  padding: 18px 10px;
+  text-align: center;
+  color: rgba(255,255,255,.45);
+  font-size: 12px;
+}
 /* Payment Options */
 .payment-options{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;}
 .pay-opt{border:1.5px solid rgba(255,255,255,.1);border-radius:10px;padding:10px 8px;text-align:center;cursor:pointer;background:rgba(255,255,255,.04);color:rgba(255,255,255,.6);font-size:12px;font-weight:700;font-family:'Cairo',sans-serif;transition:all .2s;}
@@ -1328,7 +1395,22 @@ footer{background:#161f22;padding:50px 0 30px;border-top:1px solid rgba(255,255,
 
       <!-- المنطقة والموعد -->
       <div class="bm-section-title">الموعد والمكان</div>
-      <select class="bm-input" id="bm-area"></select>
+      <select class="bm-input" id="bm-area" style="display:none"></select>
+
+<div class="bm-area-picker" id="bm-area-picker">
+  <button type="button" class="bm-input bm-area-trigger"
+    id="bm-area-trigger" onclick="toggleBmAreaPicker()">
+    <span id="bm-area-label">اختر المنطقة *</span>
+    <span>⌄</span>
+  </button>
+
+  <div class="bm-area-menu" id="bm-area-menu" style="display:none">
+    <input type="search" id="bm-area-search"
+      class="bm-input" placeholder="ابحث باسم المنطقة أو المدينة..."
+      autocomplete="off">
+    <div id="bm-area-options"></div>
+  </div>
+</div>
 
       <!-- العنوان + GPS -->
       <div style="display:flex;gap:8px;margin-bottom:12px;align-items:flex-start">
@@ -1751,18 +1833,114 @@ async function loadAreas() {
   }
 
   // ملء مناطق الـ booking modal
-  const areaSelect = document.getElementById('bm-area');
-  if (areaSelect) {
-    areaSelect.innerHTML = '<option value="">اختر المنطقة *</option>';
-    data.filter(a => !disabledGovs.has(a.city)).forEach(a => {
-      const opt = document.createElement('option');
-      opt.value = sanitize(a.name);
-      opt.textContent = `${sanitize(a.name)} — ${sanitize(a.city)}`;
-      areaSelect.appendChild(opt);
-    });
+const areaSelect = document.getElementById('bm-area');
+
+if (areaSelect) {
+  window.bmAreaData = data.filter(a => !disabledGovs.has(a.city));
+
+  areaSelect.innerHTML = '<option value="">اختر المنطقة *</option>';
+
+  window.bmAreaData.forEach(a => {
+    const opt = document.createElement('option');
+    opt.value = sanitize(a.name);
+    opt.textContent = `${sanitize(a.name)} — ${sanitize(a.city)}`;
+    areaSelect.appendChild(opt);
+  });
+
+  const searchInput = document.getElementById('bm-area-search');
+
+  if (searchInput) {
+    searchInput.oninput = renderBmAreaOptions;
+  }
+
+  areaSelect.onchange = () => {
+    const label = document.getElementById('bm-area-label');
+    if (label) {
+      label.textContent = areaSelect.value || 'اختر المنطقة *';
+    }
+  };
+
+  renderBmAreaOptions();
+}
+  }
+// فتح وإغلاق قائمة المناطق
+function toggleBmAreaPicker() {
+  const menu = document.getElementById('bm-area-menu');
+  const search = document.getElementById('bm-area-search');
+
+  if (!menu) return;
+
+  const isOpening = menu.style.display === 'none';
+
+  menu.style.display = isOpening ? 'block' : 'none';
+
+  if (isOpening && search) {
+    renderBmAreaOptions();
+    search.focus();
   }
 }
 
+// عرض المدن والمناطق مع البحث
+function renderBmAreaOptions() {
+  const container = document.getElementById('bm-area-options');
+  const search = document.getElementById('bm-area-search');
+
+  if (!container) return;
+
+  const query = (search?.value || '').trim().toLowerCase();
+  const areas = window.bmAreaData || [];
+  const grouped = {};
+
+  areas.forEach(area => {
+    const city = area.city || '';
+    const name = area.name || '';
+
+    if (
+      query &&
+      !name.toLowerCase().includes(query) &&
+      !city.toLowerCase().includes(query)
+    ) return;
+
+    if (!grouped[city]) grouped[city] = [];
+    grouped[city].push(area);
+  });
+
+  container.innerHTML = '';
+
+  const cities = Object.keys(grouped).sort();
+
+  if (!cities.length) {
+    container.innerHTML =
+      '<div class="bm-area-empty">لا توجد مناطق مطابقة للبحث</div>';
+    return;
+  }
+
+  cities.forEach(city => {
+    const cityTitle = document.createElement('div');
+    cityTitle.className = 'bm-area-city';
+    cityTitle.textContent = '📍 ' + city;
+    container.appendChild(cityTitle);
+
+    grouped[city].forEach(area => {
+      const option = document.createElement('div');
+      option.className = 'bm-area-option';
+      option.textContent = area.name;
+      option.onclick = () => {
+        const select = document.getElementById('bm-area');
+
+        if (select) {
+          select.value = sanitize(area.name);
+          select.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+
+        document.getElementById('bm-area-menu').style.display = 'none';
+        if (search) search.value = '';
+      };
+
+      container.appendChild(option);
+    });
+  });
+}
 function toggleAreas(btn, extraCount) {
   const parent   = btn.closest('.coverage-areas');
   const extras   = parent.querySelectorAll('.area-tag-extra');
@@ -2430,10 +2608,12 @@ async function prefillClientData() {
         const areaEl = document.getElementById('bm-area');
         if(addrEl && addr.address && !addrEl.value) addrEl.value = addr.address;
         if(areaEl && addr.area && areaEl.options.length > 1) {
-          Array.from(areaEl.options).forEach(o => {
-            if(o.value === addr.area) areaEl.value = addr.area;
-          });
-        }
+  Array.from(areaEl.options).forEach(o => {
+    if(o.value === addr.area) areaEl.value = addr.area;
+  });
+
+  areaEl.dispatchEvent(new Event('change', { bubbles: true }));
+}
       }
     }, 150);
   } catch(e) {}
@@ -2769,9 +2949,10 @@ function detectClientLocation() {
           }
 
           if (matched) {
-            areaSelect.value = matched;
-            showToast('📍 تم اختيار المنطقة: ' + matched);
-          }
+  areaSelect.value = matched;
+  areaSelect.dispatchEvent(new Event('change', { bubbles: true }));
+  showToast('📍 تم اختيار المنطقة: ' + matched);
+}
         }
       } catch(e) {}
 
