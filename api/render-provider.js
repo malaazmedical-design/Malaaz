@@ -1745,13 +1745,23 @@ async function loadAreas() {
     const areaSelect = document.getElementById('bm-area');
     if (!areaSelect) return;
 
-    const providerAreas = new Set(
-      (profileProvider.areas || []).map(name => String(name).trim())
-    );
+    const normalizeAreaName = value =>
+  String(value ?? '')
+    .trim()
+    .toLowerCase()
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .replace(/[-_]+/g, ' ')
+    .replace(/\s+/g, ' ');
 
-    window.bmAreaData = data.filter(area =>
-      providerAreas.has(String(area.name).trim())
-    );
+const providerAreas = new Set(
+  (profileProvider.areas || []).map(normalizeAreaName)
+);
+
+window.bmAreaData = data.filter(area =>
+  providerAreas.has(normalizeAreaName(area.name))
+);
 
     areaSelect.innerHTML = '<option value="">اختر المنطقة *</option>';
 
