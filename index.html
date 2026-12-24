@@ -256,9 +256,19 @@
   width: 100vw !important;
   height: 100dvh !important;
   overflow-y: auto !important;
-  align-items: flex-start !important;
+  align-items: flex-end !important;
 }
-  .modal-panel { width: 100% !important; max-width: 100% !important; border-radius: 20px 20px 0 0 !important; max-height: 92vh !important; }
+  .modal-panel {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  max-height: 85dvh !important;
+  overflow-y: scroll !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior: contain !important;
+  flex-shrink: 1 !important;
+  border-radius: 20px 20px 0 0 !important;
+}
   .filters-bar { padding: 12px 16px !important; }
   .section { padding: 50px 0 !important; }
   .how-section { padding: 40px 0 !important; }
