@@ -1713,47 +1713,59 @@ function updateSEO() {}
 function updateSchemaRating() {}
 function setMeta() {}
 
-// Load active coverage areas into the existing booking modal.
+// Load only the provider's active coverage areas.
 async function loadAreas() {
   if (!sb) return;
 
   try {
-    const { data } = await sb
+    const { data, error } = await sb
       .from('coverage_areas')
       .select('name,city')
       .eq('is_active', true)
+      .order('city')
       .order('name');
 
-    if (!data) return;
+    if (error || !data) return;
 
     const areaSelect = document.getElementById('bm-area');
     if (!areaSelect) return;
 
+    const providerAreas = new Set(
+      (profileProvider.areas || []).map(name => String(name).trim())
+    );
+
+    window.bmAreaData = data.filter(area =>
+      providerAreas.has(String(area.name).trim())
+    );
+
     areaSelect.innerHTML = '<option value="">اختر المنطقة *</option>';
 
-    const addGroup = (label, list) => {
-      if (!list.length) return;
+    window.bmAreaData.forEach(area => {
+      const option = document.createElement('option');
+      option.value = area.name;
+      option.textContent = `${area.name} — ${area.city}`;
+      areaSelect.appendChild(option);
+    });
 
-      const group = document.createElement('optgroup');
-      group.label = label;
+    const searchInput = document.getElementById('bm-area-search');
 
-      list.forEach(area => {
-        const option = document.createElement('option');
-        option.value = area.name;
-        option.textContent = area.name;
-        group.appendChild(option);
-      });
+    if (searchInput) {
+      searchInput.oninput = renderBmAreaOptions;
+    }
 
-      areaSelect.appendChild(group);
+    areaSelect.onchange = () => {
+      const label = document.getElementById('bm-area-label');
+      if (label) {
+        label.textContent = areaSelect.value || 'اختر المنطقة *';
+      }
     };
 
-    addGroup('القاهرة', data.filter(a => a.city === 'القاهرة'));
-    addGroup('الجيزة', data.filter(a => a.city === 'الجيزة'));
-    addGroup('الإسكندرية', data.filter(a => a.city === 'الإسكندرية'));
+    renderBmAreaOptions();
 
-  } catch(e) {}
+  } catch (e) {
+    console.error('Provider areas loading error:', e);
+  }
 }
-
 
 // Booking modal JS injected at runtime
 __BOOKING_JS__
@@ -1765,6 +1777,7 @@ const profileProvider = {
   name: ${safeJson(providerName)},
   service_type: ${safeJson(serviceType)},
   grade: ${safeJson(grade)},
+  areas: ${safeJson(getProviderAreas(provider))},
   is_available: ${available}
 };
 // Load provider profile statistics
