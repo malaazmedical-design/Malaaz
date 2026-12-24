@@ -250,7 +250,14 @@
   .pricing-grid { grid-template-columns: 1fr !important; }
   .coverage-grid { grid-template-columns: 1fr !important; gap: 16px !important; }
   .section-title { font-size: 28px !important; }
-  .modal-overlay { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; }
+  .modal-overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  overflow-y: auto !important;
+  align-items: flex-start !important;
+}
   .modal-panel { width: 100% !important; max-width: 100% !important; border-radius: 20px 20px 0 0 !important; max-height: 92vh !important; }
   .filters-bar { padding: 12px 16px !important; }
   .section { padding: 50px 0 !important; }
