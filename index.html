@@ -3448,6 +3448,7 @@ function setupRealtime() {
   .on('postgres_changes', {event:'*',schema:'public',table:'governorates'}, () => {
     ensureBookingAreas();
   }).subscribe();
+  }
   
 // ============================================================
 // SCROLL & REVEAL
