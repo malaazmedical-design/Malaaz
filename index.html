@@ -1399,7 +1399,7 @@ footer{background:#161f22;padding:50px 0 30px;border-top:1px solid rgba(255,255,
 
 <div class="bm-area-picker" id="bm-area-picker">
   <button type="button" class="bm-input bm-area-trigger"
-    id="bm-area-trigger" onclick="alert(typeof toggleBmAreaPicker)">
+    id="bm-area-trigger" onclick="window.toggleBmAreaPicker()">
     <span id="bm-area-label">اختر المنطقة *</span>
     <span>⌄</span>
   </button>
@@ -1864,7 +1864,7 @@ if (areaSelect) {
 }
   }
 // فتح وإغلاق قائمة المناطق
-function toggleBmAreaPicker() {
+window.toggleBmAreaPicker = function () {
   const menu = document.getElementById('bm-area-menu');
   const search = document.getElementById('bm-area-search');
 
@@ -1878,7 +1878,7 @@ function toggleBmAreaPicker() {
     renderBmAreaOptions();
     search.focus();
   }
-}
+};
 
 // عرض المدن والمناطق مع البحث
 function renderBmAreaOptions() {
