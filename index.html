@@ -4267,13 +4267,7 @@ function renderBmAreaOptions() {
   });
 }
 
-// Use the original homepage loader when available.
-// Otherwise, use the standalone booking loader.
 async function ensureBookingAreas() {
-  if (typeof loadAreas === 'function') {
-    return loadAreas();
-  }
-
   return loadBookingAreas();
 }
 /* BOOKING_JS_END */
