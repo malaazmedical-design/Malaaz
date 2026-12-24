@@ -2664,7 +2664,7 @@ async function openBookingModal(service, sub, provider) {
           ${bmSelectedPrice ? `<div style="font-size:18px;font-weight:900;color:var(--accent)">${bmSelectedPrice} <span style="font-size:12px;font-weight:400;color:rgba(255,255,255,.4)">ج.م</span></div>` : ''}
         </div>`;
     }
-    if(document.getElementById('bm-area')?.options.length <= 1) await loadAreas();
+    if(document.getElementById('bm-area')?.options.length <= 1) await ensureBookingAreas();
     updateSEO(bmSelectedService, document.getElementById('bm-area')?.value);
     prefillClientData();
     return;
@@ -2690,7 +2690,7 @@ async function openBookingModal(service, sub, provider) {
   updateSEO(bmSelectedService, document.getElementById('bm-area')?.value);
 
   // تحميل المناطق
-  if (document.getElementById('bm-area')?.options.length <= 1) await loadAreas();
+  if (document.getElementById('bm-area')?.options.length <= 1) await ensureBookingAreas();
 }
 
 
@@ -3009,7 +3009,7 @@ async function bmGoStep2() {
   const title = document.getElementById('bm-step2-title');
   if (title) title.textContent = bmSelectedSub || bmSelectedService;
 
-  if (document.getElementById('bm-area')?.options.length <= 1) await loadAreas();
+  if (document.getElementById('bm-area')?.options.length <= 1) await ensureBookingAreas();
 }
 
 function bmGoStep1Back() {
@@ -3442,19 +3442,13 @@ function setupRealtime() {
     }).subscribe();
 
   sb.channel('idx-areas')
-    .on('postgres_changes', {event:'*',schema:'public',table:'coverage_areas'}, () => {
-      loadAreas();
-    })
-    .on('postgres_changes', {event:'*',schema:'public',table:'governorates'}, () => {
-      loadAreas();
-    }).subscribe();
-
-  sb.channel('idx-reviews')
-    .on('postgres_changes', {event:'INSERT',schema:'public',table:'reviews'}, () => {
-      loadTestimonials();
-    }).subscribe();
-}
-
+  .on('postgres_changes', {event:'*',schema:'public',table:'coverage_areas'}, () => {
+    ensureBookingAreas();
+  })
+  .on('postgres_changes', {event:'*',schema:'public',table:'governorates'}, () => {
+    ensureBookingAreas();
+  }).subscribe();
+  
 // ============================================================
 // SCROLL & REVEAL
 // ============================================================
@@ -3905,7 +3899,7 @@ async function openQuickBooking() {
   document.getElementById('quick-booking-modal').classList.add('open');
   document.body.style.overflow = 'hidden';
   try { if(typeof fbq==='function') fbq('track','InitiateCheckout',{content_name:'quick_booking',content_category:'booking'}); } catch(e){}
-  if(document.getElementById('bm-area')?.options.length <= 1) await loadAreas();
+  if(document.getElementById('bm-area')?.options.length <= 1) await ensureBookingAreas();
 }
 
 function renderQbServices() {
@@ -4104,7 +4098,155 @@ window.addEventListener('load', () => {
     setTimeout(() => openBookingModal(), 800);
   }
 });
+// ============================================================
+// BOOKING AREA PICKER — Shared with provider booking page
+// ============================================================
 
+async function loadBookingAreas() {
+  const [areasRes, govRes] = await Promise.all([
+    sb.from('coverage_areas')
+      .select('*')
+      .eq('is_active', true)
+      .order('city')
+      .order('name'),
+
+    sb.from('governorates').select('*')
+  ]);
+
+  if (areasRes.error) {
+    console.error('Failed to load booking areas:', areasRes.error);
+    return;
+  }
+
+  const data = areasRes.data || [];
+
+  const disabledGovs = new Set(
+    (govRes.data || [])
+      .filter(g => g.is_active === false)
+      .map(g => g.name)
+  );
+
+  window.bmAreaData = data.filter(
+    area => !disabledGovs.has(area.city)
+  );
+
+  const areaSelect = document.getElementById('bm-area');
+  if (!areaSelect) return;
+
+  areaSelect.innerHTML = '<option value="">اختر المنطقة *</option>';
+
+  window.bmAreaData.forEach(area => {
+    const option = document.createElement('option');
+    option.value = area.name;
+    option.textContent = `${area.name} — ${area.city}`;
+    areaSelect.appendChild(option);
+  });
+
+  const searchInput = document.getElementById('bm-area-search');
+
+  if (searchInput) {
+    searchInput.oninput = renderBmAreaOptions;
+  }
+
+  areaSelect.onchange = () => {
+    const label = document.getElementById('bm-area-label');
+    if (label) {
+      label.textContent = areaSelect.value || 'اختر المنطقة *';
+    }
+  };
+
+  renderBmAreaOptions();
+}
+
+window.toggleBmAreaPicker = function () {
+  const menu = document.getElementById('bm-area-menu');
+  const search = document.getElementById('bm-area-search');
+
+  if (!menu) return;
+
+  const isOpening = menu.style.display === 'none';
+  menu.style.display = isOpening ? 'block' : 'none';
+
+  if (isOpening && search) {
+    renderBmAreaOptions();
+    search.focus();
+  }
+};
+
+function renderBmAreaOptions() {
+  const container = document.getElementById('bm-area-options');
+  const search = document.getElementById('bm-area-search');
+
+  if (!container) return;
+
+  const query = (search?.value || '').trim().toLowerCase();
+  const areas = window.bmAreaData || [];
+  const grouped = {};
+
+  areas.forEach(area => {
+    const city = area.city || '';
+    const name = area.name || '';
+
+    if (
+      query &&
+      !name.toLowerCase().includes(query) &&
+      !city.toLowerCase().includes(query)
+    ) return;
+
+    if (!grouped[city]) grouped[city] = [];
+    grouped[city].push(area);
+  });
+
+  container.innerHTML = '';
+
+  const cities = Object.keys(grouped).sort();
+
+  if (!cities.length) {
+    container.innerHTML =
+      '<div class="bm-area-empty">لا توجد مناطق مطابقة للبحث</div>';
+    return;
+  }
+
+  cities.forEach(city => {
+    const cityTitle = document.createElement('div');
+    cityTitle.className = 'bm-area-city';
+    cityTitle.textContent = '📍 ' + city;
+    container.appendChild(cityTitle);
+
+    grouped[city].forEach(area => {
+      const option = document.createElement('div');
+      option.className = 'bm-area-option';
+      option.textContent = area.name;
+
+      option.onclick = () => {
+        const select = document.getElementById('bm-area');
+
+        if (select) {
+          select.value = area.name;
+          select.dispatchEvent(
+            new Event('change', { bubbles: true })
+          );
+        }
+
+        document.getElementById('bm-area-menu').style.display = 'none';
+
+        if (search) search.value = '';
+      };
+
+      container.appendChild(option);
+    });
+  });
+}
+
+// Use the original homepage loader when available.
+// Otherwise, use the standalone booking loader.
+async function ensureBookingAreas() {
+  if (typeof loadAreas === 'function') {
+    return loadAreas();
+  }
+
+  return loadBookingAreas();
+}
 /* BOOKING_JS_END */
 </script>
 
