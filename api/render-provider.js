@@ -1781,6 +1781,7 @@ async function loadAreas() {
     console.error('Provider areas loading error:', e);
   }
 }
+loadAreas();
 
 // Load provider profile statistics
 (async function loadProfileStats() {
