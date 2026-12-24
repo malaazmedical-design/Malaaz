@@ -1713,6 +1713,21 @@ function updateSEO() {}
 function updateSchemaRating() {}
 function setMeta() {}
 
+
+// Booking modal JS injected at runtime
+__BOOKING_JS__
+
+
+// Provider data passed without email or phone.
+const profileProvider = {
+  id: ${safeJson(String(provider.id))},
+  name: ${safeJson(providerName)},
+  service_type: ${safeJson(serviceType)},
+  grade: ${safeJson(grade)},
+  areas: ${safeJson(getProviderAreas(provider))},
+  is_available: ${available}
+};
+
 // Load only the provider's active coverage areas.
 async function loadAreas() {
   if (!sb) return;
@@ -1767,19 +1782,6 @@ async function loadAreas() {
   }
 }
 
-// Booking modal JS injected at runtime
-__BOOKING_JS__
-
-
-// Provider data passed without email or phone.
-const profileProvider = {
-  id: ${safeJson(String(provider.id))},
-  name: ${safeJson(providerName)},
-  service_type: ${safeJson(serviceType)},
-  grade: ${safeJson(grade)},
-  areas: ${safeJson(getProviderAreas(provider))},
-  is_available: ${available}
-};
 // Load provider profile statistics
 (async function loadProfileStats() {
   const storageKey = 'malaaz_profile_view_' + profileProvider.id;
