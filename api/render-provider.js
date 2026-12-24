@@ -1758,7 +1758,7 @@ async function loadAreas() {
     window.bmAreaData.forEach(area => {
       const option = document.createElement('option');
       option.value = area.name;
-      option.textContent = `${area.name} — ${area.city}`;
+      option.textContent = `\${area.name} — \${area.city}`;
       areaSelect.appendChild(option);
     });
 
