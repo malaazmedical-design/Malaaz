@@ -818,7 +818,7 @@ __BOOKING_CSS__
   <div class="nav-right">
     <button class="nav-provider-btn" onclick="window.open('/provider.html','_blank')">مقدم خدمة؟ سجّل هنا</button>
     <button onclick="window.open('/client.html','_blank')" title="حسابي" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.8);width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:14px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0"><i class="fas fa-user"></i></button>
-    <button class="nav-cta" onclick="openBookingModal()">احجز الآن <i class="fas fa-arrow-left" style="margin-right:5px;font-size:12px"></i></button>
+    <button class="nav-cta" onclick="window.location.href='/landing.html'">احجز الآن <i class="fas fa-arrow-left" style="margin-right:5px;font-size:12px"></i></button>
   </div>
 </nav>
 
