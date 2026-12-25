@@ -2253,7 +2253,7 @@ async function viewProviderProfile(providerId) {
   if (!provider) return;
 
   // جيب خدمات المقدم مباشرة من provider_services + sub_services
-  const { data: provSvcsRaw } = await sb
+  const { data: provSvcsRaw, error: psError } = await sb
     .from('provider_services')
     .select('sub_service_id, custom_price, sub_services(name, service_name, duration, price_min, price_min_specialist, price_min_consultant)')
     .eq('provider_id', providerId)
@@ -2261,7 +2261,7 @@ async function viewProviderProfile(providerId) {
 if (psError) {
   console.error('PROVIDER_SERVICES_QUERY_ERROR:', psError);
 }
-console.log('PROVIDER_SERVICES_DATA:', psRaw);
+console.log('PROVIDER_SERVICES_DATA:', provSvcsRaw);
   
   const isConsultant = (provider.grade || '') === 'استشاري';
   const provSvcs = (provSvcsRaw || []).map(ps => {
