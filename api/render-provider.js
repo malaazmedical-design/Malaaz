@@ -71,6 +71,61 @@ function extractProviderId(slug) {
   return match ? match[1].toLowerCase() : null;
 }
 
+function buildProviderSlug(provider, allProviders = []) {
+  const serviceType = String(provider.service_type || '').trim();
+  const isDoctor = serviceType === 'كشف منزلي';
+
+  const name = String(provider.name || '')
+    .trim()
+    .replace(/^(دكتور|د\.?)\s*/i, '');
+
+  const grade = String(provider.grade || '').trim();
+  const specialty = String(provider.specialty || serviceType).trim();
+
+  const parts = [
+    isDoctor ? 'دكتور' : '',
+    name,
+    grade,
+    specialty
+  ].filter(Boolean);
+
+  const baseSlug = parts
+    .join('-')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
+
+  const hasCollision = allProviders.some(other =>
+    String(other.id) !== String(provider.id) &&
+    buildProviderBaseSlug(other) === baseSlug
+  );
+
+  return hasCollision
+    ? `${baseSlug}-${String(provider.id).slice(-8)}`
+    : baseSlug;
+}
+
+function buildProviderBaseSlug(provider) {
+  const serviceType = String(provider.service_type || '').trim();
+  const isDoctor = serviceType === 'كشف منزلي';
+
+  const name = String(provider.name || '')
+    .trim()
+    .replace(/^(دكتور|د\.?)\s*/i, '');
+
+  return [
+    isDoctor ? 'دكتور' : '',
+    name,
+    String(provider.grade || '').trim(),
+    String(provider.specialty || serviceType).trim()
+  ]
+    .filter(Boolean)
+    .join('-')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
 function getProviderAreas(provider) {
   const raw = Array.isArray(provider.areas)
     ? provider.areas
@@ -516,23 +571,63 @@ module.exports = async function handler(req, res) {
       ? req.query.slug[0]
       : req.query.slug || '';
 
-    const providerId = extractProviderId(slug);
+   // Snapshot first
+const snapshot = await fetchPublicSnapshot();
 
-    if (!providerId) {
-      return res.status(404).send('مقدم الخدمة غير موجود');
+let providerId = extractProviderId(slug);
+let providerPool = snapshot
+  ? snapshot.providers.filter(p => p.status === 'active')
+  : [];
+
+let matchedProvider = null;
+
+// Old URL: UUID is still available
+if (providerId) {
+  matchedProvider = providerPool.find(
+    p => String(p.id).toLowerCase() === providerId.toLowerCase()
+  ) || null;
+}
+
+// New URL: match the readable slug
+if (!providerId) {
+  const decodedSlug = safeDecode(slug).trim();
+
+  matchedProvider = providerPool.find(provider =>
+    buildProviderSlug(provider, providerPool) === decodedSlug
+  ) || null;
+
+  // Database fallback if Snapshot has no match
+  if (!matchedProvider) {
+    const providersResult = await supaFetch(
+      'public_providers?select=id,name,service_type,grade,specialty,status&status=eq.active'
+    );
+
+    if (providersResult.ok) {
+      providerPool = providersResult.data;
+
+      matchedProvider = providerPool.find(provider =>
+        buildProviderSlug(provider, providerPool) === decodedSlug
+      ) || null;
     }
+  }
 
-    // Snapshot first
-    const snapshot = await fetchPublicSnapshot();
+  if (matchedProvider) {
+    providerId = String(matchedProvider.id);
+  }
+}
 
-    let data = snapshot
-      ? getProviderData(snapshot, providerId)
-      : null;
+if (!providerId) {
+  return res.status(404).send('مقدم الخدمة غير موجود');
+}
 
-    // Database fallback
-    if (!data) {
-      data = await fetchProviderFromDatabase(providerId);
-    }
+let data = snapshot && matchedProvider
+  ? getProviderData(snapshot, providerId)
+  : null;
+
+// Database fallback
+if (!data) {
+  data = await fetchProviderFromDatabase(providerId);
+}
 
   if (!data || !data.provider) {
   return res.status(404).send('مقدم الخدمة غير موجود');
@@ -571,11 +666,20 @@ const provider = data.provider;
   ? (/^(د\.?\s*)/.test(providerName) ? providerName : `د. ${providerName}`)
   : providerName;
 
-    const canonicalSlug =
-  `${String(providerName || 'مقدم-الخدمة').trim().replace(/\s+/g, '-')}-${provider.id}`;
+    const canonicalSlug = buildProviderSlug(
+  provider,
+  providerPool.length ? providerPool : [provider]
+);
 
 const canonicalUrl =
   `${BASE_URL}/مقدم-الخدمة/${encodeURIComponent(canonicalSlug)}`;
+
+// Redirect old or non-canonical URLs to the new URL
+const currentSlug = safeDecode(slug).trim();
+
+if (currentSlug !== canonicalSlug) {
+  return res.redirect(301, canonicalUrl);
+}
     
     const pageTitle = `${displayName} - ${grade} ${specialty} | ملاذ`;
 
