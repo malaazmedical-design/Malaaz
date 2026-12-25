@@ -207,7 +207,7 @@ module.exports = async function handler(req, res) {
 
     const providersUrl =
       `${SUPABASE_URL}/rest/v1/providers` +
-      '?select=id,name,service_type,areas,created_at' +
+      '?select=id,name,service_type,specialty,grade,areas,created_at' +
       '&status=eq.active&order=id.asc';
 
     const [posts, areas, providers] = await Promise.all([
