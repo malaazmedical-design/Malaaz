@@ -192,7 +192,41 @@ function providerServesArea(provider, areaName) {
   return areas.some(area => normalizeArabic(area) === target);
 }
 
-function buildCard(p) {
+function buildProviderBaseSlug(provider) {
+  const serviceType = String(provider.service_type || '').trim();
+  const isDoctor = serviceType === 'كشف منزلي';
+
+  const name = String(provider.name || 'مقدم-الخدمة')
+    .trim()
+    .replace(/^(دكتور|د\.?)\s*/i, '');
+
+  return [
+    isDoctor ? 'دكتور' : '',
+    name,
+    String(provider.grade || '').trim(),
+    String(provider.specialty || serviceType).trim()
+  ]
+    .filter(Boolean)
+    .join('-')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
+function buildProviderSlug(provider, allProviders = []) {
+  const baseSlug = buildProviderBaseSlug(provider);
+
+  const hasCollision = allProviders.some(other =>
+    String(other.id) !== String(provider.id) &&
+    buildProviderBaseSlug(other) === baseSlug
+  );
+
+  return hasCollision
+    ? `${baseSlug}-${String(provider.id).slice(-8)}`
+    : baseSlug;
+}
+
+function buildCard(p, allProviders = []) {
   const icons = { 'كشف منزلي':'fa-stethoscope','تمريض منزلي':'fa-user-nurse','أشعة منزلية':'fa-x-ray' };
   const icon = icons[p.service_type] || 'fa-user-md';
 
@@ -220,8 +254,9 @@ function buildCard(p) {
   const bookBtn = p.is_available
     ? `<button class="prov-book-btn" onclick="openProviderPage('${esc(p.id)}','${esc(p.name).replace(/'/g,"\\'")}')">احجز الآن <i class="fas fa-arrow-left"></i></button>`
     : `<button class="prov-book-btn" disabled style="opacity:.5;cursor:not-allowed">غير متاح</button>`;
-  const profileSlug = `${String(p.name || 'مقدم-الخدمة').trim().replace(/\s+/g, '-')}-${p.id}`;
-  const profileUrl = `/مقدم-الخدمة/${encodeURIComponent(profileSlug)}`;
+
+const profileSlug = buildProviderSlug(p, allProviders);
+const profileUrl = `/مقدم-الخدمة/${encodeURIComponent(profileSlug)}`;
   return `<div class="prov-card">
   <div class="prov-card-head">
     <div class="prov-ava">${photoHtml}</div>
@@ -342,7 +377,7 @@ module.exports = async function handler(req, res) {
 <div class="prov-section">
   <h2 class="prov-section-title"><i class="fas ${icons[t]||'fa-user-md'}"></i> ${esc(t)}</h2>
   <div class="prov-grid" data-type="${esc(t)}">
-    ${list.map(p => buildCard(p)).join('\n')}
+    ${list.map(p => buildCard(p, providers)).join('\n')}
   </div>
 </div>`;
   }
