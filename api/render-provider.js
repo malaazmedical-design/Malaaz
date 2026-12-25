@@ -593,7 +593,8 @@ if (!providerId) {
   const decodedSlug = safeDecode(slug).trim();
 
   matchedProvider = providerPool.find(provider =>
-    buildProviderSlug(provider, providerPool) === decodedSlug
+    normalizeArabic(buildProviderSlug(provider, providerPool)) ===
+normalizeArabic(decodedSlug)
   ) || null;
 
   // Database fallback if Snapshot has no match
@@ -606,7 +607,8 @@ if (!providerId) {
       providerPool = providersResult.data;
 
       matchedProvider = providerPool.find(provider =>
-        buildProviderSlug(provider, providerPool) === decodedSlug
+        normalizeArabic(buildProviderSlug(provider, providerPool)) ===
+normalizeArabic(decodedSlug)
       ) || null;
     }
   }
