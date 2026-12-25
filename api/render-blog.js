@@ -303,6 +303,33 @@ async function getPosts() {
   }
 }
 
+/* =========================
+   Build Blog Collection Schema
+========================= */
+
+function buildBlogCollectionSchema(posts) {
+  const items = posts.map((post, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    url: `${BASE_URL}${getPostUrl(post.id, post.slug)}`,
+    name: post.title
+  }));
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    '@id': `${BASE_URL}/%D9%85%D9%82%D8%A7%D9%84%D8%A7%D8%AA#webpage`,
+    name: 'مقالات ملاذ — رعاية طبية منزلية',
+    description: 'مقالات طبية متخصصة ونصائح صحية من ملاذ.',
+    url: `${BASE_URL}/%D9%85%D9%82%D8%A7%D9%84%D8%A7%D8%AA`,
+    inLanguage: 'ar-EG',
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: items.length,
+      itemListElement: items
+    }
+  };
+}
 
 /* =========================
    Main Handler
@@ -377,7 +404,6 @@ module.exports = async function handler(req, res) {
 
     const posts = await getPosts();
 
-
     /* Build Featured Article */
 
     const featuredHtml = posts.length
@@ -430,21 +456,28 @@ module.exports = async function handler(req, res) {
     );
 
 
-    /* Inject SSR Flag At The Beginning Of Head */
+  /* Inject SSR Flag And Blog Collection Schema */
 
-    if (!/<head\b[^>]*>/i.test(html)) {
-      throw new Error('HTML head tag not found');
-    }
+if (!/<head\b[^>]*>/i.test(html)) {
+  throw new Error('HTML head tag not found');
+}
 
-    html = html.replace(
-      /<head\b[^>]*>/i,
-      match => `
-        ${match}
-        <script>
-          window.__BLOG_SSR__ = true;
-        </script>
-      `
-    );
+const blogSchemaScript = `
+  <script type="application/ld+json">
+    ${JSON.stringify(buildBlogCollectionSchema(posts)).replace(/</g, '\\u003c')}
+  </script>
+`;
+
+html = html.replace(
+  /<head\b[^>]*>/i,
+  match => `
+    ${match}
+    <script>
+      window.__BLOG_SSR__ = true;
+    </script>
+    ${blogSchemaScript}
+  `
+);
 
 
     /* Server-Side Share Handler */
