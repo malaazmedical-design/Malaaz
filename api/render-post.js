@@ -260,6 +260,34 @@ module.exports = async function handler(req, res) {
   const safeSchema = JSON.stringify(schema)
     .replace(/</g, '\\u003c');
 
+  const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: 'الرئيسية',
+      item: `${BASE_URL}/`
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: 'المقالات',
+      item: `${BASE_URL}/مقالات`
+    },
+    {
+      '@type': 'ListItem',
+      position: 3,
+      name: post.title,
+      item: pageUrl
+    }
+  ]
+};
+
+const safeBreadcrumbSchema = JSON.stringify(breadcrumbSchema)
+  .replace(/</g, '\\u003c');
+
   html = html.replace(
     /<script type="application\/ld\+json" id="article-schema">[\s\S]*?<\/script>/i,
     `<script type="application/ld+json" id="article-schema">${safeSchema}</script>`
