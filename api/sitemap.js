@@ -330,6 +330,11 @@ module.exports = async function handler(req, res) {
        priority: '0.75'
       },
       {
+        loc: `${BASE_URL}/prices.html`,
+        changefreq: 'monthly',
+        priority: '0.85'
+      },
+      {
         loc: `${BASE_URL}/privacy.html`,
         changefreq: 'yearly',
         priority: '0.3'
