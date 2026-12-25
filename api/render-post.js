@@ -293,6 +293,11 @@ const safeBreadcrumbSchema = JSON.stringify(breadcrumbSchema)
     `<script type="application/ld+json" id="article-schema">${safeSchema}</script>`
   );
 
+    html = html.replace(
+    /<script type="application\/ld\+json" id="breadcrumb-schema">[\s\S]*?<\/script>/i,
+    `<script type="application/ld+json" id="breadcrumb-schema">${safeBreadcrumbSchema}</script>`
+  );
+
   // تجهيز بيانات المقال للعرض
   const category = post.category || 'طبي';
 
