@@ -725,7 +725,30 @@ if (currentSlug !== canonicalSlug) {
     }
 
     const schema = safeJson(schemaObj);
-
+const breadcrumbSchema = safeJson({
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: 'الرئيسية',
+      item: `${BASE_URL}/`
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: 'مقدمو الخدمة',
+      item: `${BASE_URL}/مقدمو-الخدمة`
+    },
+    {
+      '@type': 'ListItem',
+      position: 3,
+      name: providerName,
+      item: canonicalUrl
+    }
+  ]
+});
     const html = `<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -744,6 +767,7 @@ if (currentSlug !== canonicalSlug) {
 ${photoUrl ? `<meta property="og:image" content="${esc(photoUrl)}">` : ''}
 
 <script type="application/ld+json">${schema}</script>
+<script type="application/ld+json">${breadcrumbSchema}</script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
