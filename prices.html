@@ -609,6 +609,79 @@
     ]
   }
   </script>
+  <!-- JSON-LD Schema: Pricing Page Services -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  "@id": "https://www.malaaz.app/prices.html#services",
+  "name": "أسعار خدمات ملاذ الطبية المنزلية",
+  "description": "نطاقات أسعار خدمات الكشف المنزلي والتمريض المنزلي والأشعة المنزلية. يحدد كل مقدم خدمة سعره النهائي داخل النطاق المعتمد.",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "item": {
+        "@type": "Service",
+        "name": "كشف منزلي",
+        "description": "خدمة كشف طبي منزلي. نطاق الأسعار من 400 إلى 1700 جنيه مصري، ويحدد مقدم الخدمة السعر النهائي داخل النطاق.",
+        "provider": {
+          "@id": "https://www.malaaz.app/#organization"
+        },
+        "areaServed": ["القاهرة", "الجيزة", "الإسكندرية"]
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "item": {
+        "@type": "Service",
+        "name": "تمريض منزلي",
+        "description": "خدمات تمريض منزلي. نطاق الأسعار من 200 إلى 1800 جنيه مصري، ويحدد مقدم الخدمة السعر النهائي داخل النطاق.",
+        "provider": {
+          "@id": "https://www.malaaz.app/#organization"
+        },
+        "areaServed": ["القاهرة", "الجيزة", "الإسكندرية"]
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "item": {
+        "@type": "Service",
+        "name": "أشعة منزلية",
+        "description": "خدمات أشعة منزلية. نطاق الأسعار من 200 إلى 2700 جنيه مصري، ويحدد مقدم الخدمة السعر النهائي داخل النطاق.",
+        "provider": {
+          "@id": "https://www.malaaz.app/#organization"
+        },
+        "areaServed": ["القاهرة", "الجيزة", "الإسكندرية"]
+      }
+    }
+  ]
+}
+</script>
+
+<!-- JSON-LD Schema: Pricing WebPage -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "@id": "https://www.malaaz.app/prices.html#webpage",
+  "url": "https://www.malaaz.app/prices.html",
+  "name": "أسعار الخدمات الطبية المنزلية في ملاذ",
+  "description": "تعرف على نطاقات أسعار الكشف المنزلي والتمريض المنزلي والأشعة المنزلية في ملاذ، وقارن بين مقدمي الخدمة قبل الحجز.",
+  "inLanguage": "ar-EG",
+  "isPartOf": {
+    "@id": "https://www.malaaz.app/#website"
+  },
+  "about": {
+    "@id": "https://www.malaaz.app/#organization"
+  },
+  "mainEntity": {
+    "@id": "https://www.malaaz.app/prices.html#services"
+  }
+}
+</script>
 </head>
 
 <body>
