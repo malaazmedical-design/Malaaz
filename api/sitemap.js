@@ -83,6 +83,61 @@ function getLatestDate(dates = []) {
   return latestIso;
 }
 
+function buildProviderSlug(provider, allProviders = []) {
+  const serviceType = String(provider.service_type || '').trim();
+  const isDoctor = serviceType === 'كشف منزلي';
+
+  const name = String(provider.name || '')
+    .trim()
+    .replace(/^(دكتور|د\.?)\s*/i, '');
+
+  const grade = String(provider.grade || '').trim();
+  const specialty = String(provider.specialty || serviceType).trim();
+
+  const parts = [
+    isDoctor ? 'دكتور' : '',
+    name,
+    grade,
+    specialty
+  ].filter(Boolean);
+
+  const baseSlug = parts
+    .join('-')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
+
+  const hasCollision = allProviders.some(other =>
+    String(other.id) !== String(provider.id) &&
+    buildProviderBaseSlug(other) === baseSlug
+  );
+
+  return hasCollision
+    ? `${baseSlug}-${String(provider.id).slice(-8)}`
+    : baseSlug;
+}
+
+function buildProviderBaseSlug(provider) {
+  const serviceType = String(provider.service_type || '').trim();
+  const isDoctor = serviceType === 'كشف منزلي';
+
+  const name = String(provider.name || '')
+    .trim()
+    .replace(/^(دكتور|د\.?)\s*/i, '');
+
+  return [
+    isDoctor ? 'دكتور' : '',
+    name,
+    String(provider.grade || '').trim(),
+    String(provider.specialty || serviceType).trim()
+  ]
+    .filter(Boolean)
+    .join('-')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
 function makeEntry({
   loc,
   lastmod,
@@ -285,8 +340,7 @@ module.exports = async function handler(req, res) {
     activeProviders.forEach(provider => {
   if (!provider.id || !provider.name) return;
 
-  const slug =
-    `${String(provider.name).trim().replace(/\s+/g, '-')}-${provider.id}`;
+  const slug = buildProviderSlug(provider, activeProviders);
 
   addUrl({
     loc: `${BASE_URL}/مقدم-الخدمة/${encodeURIComponent(slug)}`,
