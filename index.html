@@ -61,7 +61,7 @@
   "@id": "https://www.malaaz.app/#organization",
   "name": "ملاذ — رعاية طبية منزلية",
   "alternateName": "Malaaz Home Healthcare",
-  "description": "منصة رعاية طبية منزلية متكاملة — كشف منزلي، تمريض منزلي، أشعة منزلية. أطباء وممرضون معتمدون يصلون إليك في القاهرة والجيزة.",
+  "description": "منصة رعاية طبية منزلية متكاملة — كشف منزلي، تمريض منزلي، أشعة منزلية. تربط العملاء بمقدمي الخدمات الطبية المستقلين في القاهرة والجيزة والإسكندرية.",
   "url": "https://www.malaaz.app/",
   "subjectOf": {
   "@type": "MobileApplication",
@@ -160,9 +160,9 @@
         "areaServed": ["القاهرة", "الجيزة", "الإسكندرية"],
     
         "availableChannel": {
-          "@type": "ServiceChannel",
-          "serviceUrl": "https://www.malaaz.app/",
-          "availableLanguage": "Arabic"
+  "@type": "ServiceChannel",
+  "serviceUrl": "https://www.malaaz.app/كشف-منزلي",
+  "availableLanguage": "Arabic"
         }
       }
     },
@@ -176,7 +176,12 @@
     "provider": {
       "@id": "https://www.malaaz.app/#organization"
     },
-    "areaServed": ["القاهرة", "الجيزة", "الإسكندرية"]
+    "areaServed": ["القاهرة", "الجيزة", "الإسكندرية"],
+  "availableChannel": {
+  "@type": "ServiceChannel",
+  "serviceUrl": "https://www.malaaz.app/تمريض-منزلي",
+  "availableLanguage": "Arabic"
+}
   }
 },
     {
@@ -189,7 +194,12 @@
         "provider": {
         "@id": "https://www.malaaz.app/#organization"
         },
-        "areaServed": ["القاهرة", "الجيزة", "الإسكندرية"]
+        "areaServed": ["القاهرة", "الجيزة", "الإسكندرية"],
+  "availableChannel": {
+  "@type": "ServiceChannel",
+  "serviceUrl": "https://www.malaaz.app/أشعة-منزلية",
+  "availableLanguage": "Arabic"
+}
       }
     }
   ]
@@ -1706,7 +1716,9 @@ function updateSEO(service, area) {
   const svc = svcKeywords[service] || 'رعاية طبية منزلية';
   const areaStr = area || 'القاهرة والجيزة';
 
-  const title = `أفضل ${svc} في ${areaStr} | منصة ملاذ`;
+  const title = service === 'كشف منزلي'
+  ? 'احجز دكتور في البيت – كشف منزلي بالقاهرة والجيزة والإسكندرية | ملاذ'
+  : `أفضل ${svc} في ${areaStr} | منصة ملاذ`;
   const desc  = `احجز ${service || 'خدمة طبية'} منزلية في ${areaStr} — أطباء معتمدون يصلونك في أسرع وقت. كاش أو انستا باي.`;
 
   // Update title
