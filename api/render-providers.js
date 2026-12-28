@@ -877,7 +877,9 @@ __BOOKING_CSS__
   <div class="breadcrumb">
     <a href="/">الرئيسية</a>
     <span class="sep">/</span>
-    <span>${(areaParam || subParam) ? `<a href="/مقدمو-الخدمة">مقدمو الخدمة</a>` : 'مقدمو الخدمة'}</span>
+    <span>${(areaParam || subParam)
+  ? `<a href="${serviceParam === 'كشف منزلي' ? '/كشف-منزلي' : serviceParam === 'تمريض منزلي' ? '/تمريض-منزلي' : serviceParam === 'أشعة منزلية' ? '/أشعة-منزلية' : '/مقدمو-الخدمة'}">${esc(serviceParam || 'مقدمو الخدمة')}</a>`
+  : esc(serviceParam || 'مقدمو الخدمة')}</span>
     ${subParam ? `<span class="sep">/</span><span>${esc(subParam)}</span>` : ''}
     ${areaParam ? `<span class="sep">/</span><span>${esc(areaParam)}</span>` : ''}
   </div>
