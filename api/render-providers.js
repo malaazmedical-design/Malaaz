@@ -1001,9 +1001,9 @@ ${(() => {
   let specsHtml = '';
   if (isVisit && doctorSubs && doctorSubs.length) {
     const SHOW = 6;
-    const makeUrl = (s) => areaParam
-      ? '/مقدمو-الخدمة/' + encodeURIComponent(areaParam) + '?service=كشف+منزلي&sub=' + encodeURIComponent(s.name)
-      : '/مقدمو-الخدمة?service=كشف+منزلي&sub=' + encodeURIComponent(s.name);
+   const makeUrl = (s) => areaParam
+  ? '/كشف-منزلي/' + encodeURIComponent(areaParam) + '?sub=' + encodeURIComponent(s.name)
+  : '/كشف-منزلي?sub=' + encodeURIComponent(s.name);
     const sChips = (arr) => arr.map(s=>'<a href="' + makeUrl(s) + '" style="' + chipStyle + '">د. ' + esc(s.name) + '</a>').join('');
     const vis = doctorSubs.slice(0,SHOW), hid = doctorSubs.slice(SHOW);
     specsHtml = '<div><h2 style="font-size:15px;font-weight:700;color:#2d3b3e;margin:0 0 16px;text-align:right;">احجز حسب التخصص</h2><div style="display:flex;flex-wrap:wrap;gap:7px;justify-content:flex-end;align-items:center;">' + sChips(vis) + (hid.length ? '<span id="spec-more" style="display:none;">' + sChips(hid) + '</span>' + moreBtn('spec') : '') + '</div></div>';
