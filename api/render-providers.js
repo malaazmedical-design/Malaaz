@@ -448,6 +448,8 @@ const seoAreaName = canonicalAreaName || areaParam;
 
 if (serviceParam === 'كشف منزلي' && !areaParam && !subParam)
   pageTitle = 'احجز دكتور في البيت – كشف منزلي بالقاهرة والجيزة والإسكندرية | ملاذ';
+  else if (serviceParam === 'تمريض منزلي' && !areaParam && !subParam)
+  pageTitle = 'احجز تمريض منزلي في القاهرة والجيزة والإسكندرية | ملاذ';
 else if (subParam && areaParam)
   pageTitle = `${serviceLabel} في ${seoAreaName} | ملاذ`;
 else if (subParam)
@@ -472,7 +474,7 @@ else if (serviceParam && areaParam)
 else if (serviceParam === 'كشف منزلي' && !areaParam && !subParam)
   pageDesc = 'احجز دكتور في البيت بسهولة مع ملاذ. قارن بين مقدمي خدمة الكشف المنزلي، واختر الطبيب المناسب حسب التخصص والسعر والمنطقة في القاهرة والجيزة والإسكندرية.';
 else if (serviceParam === 'تمريض منزلي' && !areaParam && !subParam)
-  pageDesc = 'تمريض منزلي في القاهرة والجيزة والإسكندرية. قارن بين مقدمي خدمات التمريض، وتعرّف على أنواع الرعاية والأسعار، واختر الممرض المناسب لاحتياجاتك واطلب زيارة منزلية مع ملاذ.';
+pageDesc = 'بتدور على ممرض أو ممرضة في البيت؟ مع ملاذ تقدر تقارن بين مقدمي خدمات التمريض المنزلي، وتتعرف على الأسعار والخدمات المتاحة، وتطلب زيارة تمريض منزلي في منطقتك.';
 else if (serviceParam)
   pageDesc = `استعرض ${serviceLabel} في ${coverageCities}${countLabel} عبر ملاذ، وراجع بيانات مقدمي الخدمة وتفاصيل الخدمات المتاحة.`;
 else if (areaParam)
@@ -513,6 +515,8 @@ if (serviceParam === 'كشف منزلي' && !areaParam && !subParam) {
   h1Text = `${serviceLabel} في ${coverageCities}`;
 } else if (serviceParam && areaParam) {
   h1Text = `${serviceLabel} في ${esc(areaParam)}`;
+} else if (serviceParam === 'تمريض منزلي' && !areaParam && !subParam) {
+  h1Text = 'احجز تمريض منزلي بسهولة';
 } else if (serviceParam) {
   h1Text = `${serviceLabel} في ${coverageCities}`;
 } else if (areaParam) {
@@ -886,9 +890,9 @@ __BOOKING_CSS__
   <div class="page-tag">فريقنا الطبي</div>
   <h1 class="page-title">${h1Text}</h1>
 <p class="page-sub">${serviceParam === 'تمريض منزلي' && !areaParam && !subParam
-  ? 'مع ملاذ، قارن بين مقدمي خدمات التمريض المنزلي في القاهرة والجيزة والإسكندرية، وتعرّف على الخدمات والأسعار المتاحة، واختار مقدم الخدمة الأنسب لاحتياجاتك واطلب زيارة تمريض لمنزلك بسهولة.'
+    ? 'بتدور على تمريض منزلي؟ مع ملاذ تقدر تقارن بين الممرضين والممرضات، وتتعرف على الخدمات والأسعار، وتختار الممرض المناسب لاحتياجاتك ومنطقتك.'
  : serviceParam === 'كشف منزلي' && !areaParam && !subParam
-  ? 'بتدور على دكتور في البيت؟ من خلال ملاذ تقدر تستعرض مقدمي خدمة الكشف المنزلي، وتقارن بين تخصصاتهم وأسعارهم وتقييماتهم، وتختار الطبيب المناسب حسب منطقتك واحتياجك، مع إمكانية الحجز في المناطق المتاحة بالقاهرة والجيزة والإسكندرية.'
+  ? 'بتدور على دكتور في البيت؟ من خلال ملاذ تقدر تشوف دكاترة الكشف المنزلي، وتقارن بين تخصصاتهم وأسعارهم وتقييماتهم، وتختار طبيب منزلي حسب منطقتك واحتياجك، مع إمكانية الحجز في المناطق المتاحة بالقاهرة والجيزة والإسكندرية.'
    : (serviceParam || subParam)
     ? `قارن بين مقدمي الخدمة المتاحين لخدمة ${esc(serviceLabel)} في ${areaParam ? esc(seoAreaName) : 'القاهرة والجيزة'} واحجز مع اللي يناسبك`
        : 'قارن بين الأطباء والممرضين المتاحين واحجز مع اللي يناسبك'}</p>
