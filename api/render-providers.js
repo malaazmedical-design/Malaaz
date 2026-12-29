@@ -444,12 +444,16 @@ const areaOptions = `<option value="">كل المناطق</option>
 
 const seoAreaName = canonicalAreaName || areaParam;
 
-  let pageTitle;
+let pageTitle;
 
 if (serviceParam === 'كشف منزلي' && !areaParam && !subParam)
   pageTitle = 'احجز دكتور في البيت – كشف منزلي بالقاهرة والجيزة والإسكندرية | ملاذ';
-  else if (serviceParam === 'تمريض منزلي' && !areaParam && !subParam)
+else if (serviceParam === 'تمريض منزلي' && !areaParam && !subParam)
   pageTitle = 'احجز تمريض منزلي في القاهرة والجيزة والإسكندرية | ملاذ';
+else if (serviceParam === 'كشف منزلي' && areaParam && !subParam)
+  pageTitle = `كشف منزلي في ${seoAreaName} | احجز دكتور في البيت مع ملاذ`;
+else if (serviceParam === 'تمريض منزلي' && areaParam && !subParam)
+  pageTitle = `تمريض منزلي في ${seoAreaName} | احجز ممرض أو ممرضة من ملاذ`;
 else if (subParam && areaParam)
   pageTitle = `${serviceLabel} في ${seoAreaName} | ملاذ`;
 else if (subParam)
@@ -462,19 +466,23 @@ else if (areaParam)
   pageTitle = `مقدمو الخدمات الطبية المنزلية في ${seoAreaName} | ملاذ`;
 else
   pageTitle = `مقدمو الخدمات الطبية المنزلية في ${coverageCities} | ملاذ`;
-
-  let pageDesc;
+  
+let pageDesc;
 
 if (subParam && areaParam)
   pageDesc = `استعرض ${serviceLabel} في ${seoAreaName}${countLabel} عبر ملاذ. راجع بيانات مقدمي الخدمة وتفاصيل الخدمة والأسعار المعروضة قبل إرسال طلب الحجز.`;
 else if (subParam)
   pageDesc = `استعرض ${serviceLabel} في ${coverageCities}${countLabel} عبر ملاذ. راجع بيانات مقدمي الخدمة وتفاصيل الخدمة والأسعار المعروضة قبل الحجز.`;
+else if (serviceParam === 'كشف منزلي' && areaParam && !subParam)
+  pageDesc = `بتدور على دكتور في البيت في ${seoAreaName}؟ مع ملاذ تقدر تستعرض أطباء الكشف المنزلي، وتقارن بين تخصصاتهم وأسعارهم، وتختار الطبيب المناسب لاحتياجاتك.`;
+else if (serviceParam === 'تمريض منزلي' && areaParam && !subParam)
+  pageDesc = `بتدور على ممرض أو ممرضة في ${seoAreaName}؟ مع ملاذ تقدر تستعرض مقدمي خدمات التمريض المنزلي، وتقارن بين الخدمات والأسعار، وتختار مقدم الخدمة المناسب لاحتياجاتك.`;
 else if (serviceParam && areaParam)
   pageDesc = `استعرض ${serviceLabel} في ${seoAreaName}${countLabel} عبر ملاذ. تعرّف على مقدمي الخدمة وتفاصيل الخدمات والأسعار المعروضة.`;
 else if (serviceParam === 'كشف منزلي' && !areaParam && !subParam)
   pageDesc = 'احجز دكتور في البيت بسهولة مع ملاذ. قارن بين مقدمي خدمة الكشف المنزلي، واختر الطبيب المناسب حسب التخصص والسعر والمنطقة في القاهرة والجيزة والإسكندرية.';
 else if (serviceParam === 'تمريض منزلي' && !areaParam && !subParam)
-pageDesc = 'بتدور على ممرض أو ممرضة في البيت؟ مع ملاذ تقدر تقارن بين مقدمي خدمات التمريض المنزلي، وتتعرف على الأسعار والخدمات المتاحة، وتطلب زيارة تمريض منزلي في منطقتك.';
+  pageDesc = 'بتدور على ممرض أو ممرضة في البيت؟ مع ملاذ تقدر تقارن بين مقدمي خدمات التمريض المنزلي، وتتعرف على الأسعار والخدمات المتاحة، وتطلب زيارة تمريض منزلي في منطقتك.';
 else if (serviceParam)
   pageDesc = `استعرض ${serviceLabel} في ${coverageCities}${countLabel} عبر ملاذ، وراجع بيانات مقدمي الخدمة وتفاصيل الخدمات المتاحة.`;
 else if (areaParam)
