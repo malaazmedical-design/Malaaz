@@ -902,9 +902,8 @@ __BOOKING_CSS__
  : serviceParam === 'كشف منزلي' && !areaParam && !subParam
   ? 'بتدور على دكتور في البيت؟ من خلال ملاذ تقدر تشوف دكاترة الكشف المنزلي، وتقارن بين تخصصاتهم وأسعارهم وتقييماتهم، وتختار طبيب منزلي حسب منطقتك واحتياجك، مع إمكانية الحجز في المناطق المتاحة بالقاهرة والجيزة والإسكندرية.'
    : (serviceParam || subParam)
-    ? `قارن بين مقدمي الخدمة المتاحين لخدمة ${esc(serviceLabel)} في ${areaParam ? esc(seoAreaName) : 'القاهرة والجيزة'} واحجز مع اللي يناسبك`
-       : 'قارن بين الأطباء والممرضين المتاحين واحجز مع اللي يناسبك'}</p>
-
+  ? ''
+   : 'قارن بين الأطباء والممرضين المتاحين واحجز مع اللي يناسبك'}</p>
 ${areaParam && ['كشف منزلي', 'تمريض منزلي', 'أشعة منزلية'].includes(serviceParam) && !subParam && areaDescription ? `
 <p style="max-width:760px;margin:18px auto 0;color:rgba(255,255,255,.7);font-size:14px;line-height:2;position:relative">
   ${esc(areaDescription)}
