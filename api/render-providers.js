@@ -888,8 +888,6 @@ color: #c9a84c;
   height: 44px;
   border: none;
   border-radius: 10px;
-  background: var(--dark);
-  color: var(--accent);
   font-size: 19px;
   cursor: pointer;
 }
