@@ -862,7 +862,7 @@ footer{background:#161f22;padding:50px 60px 30px;border-top:1px solid rgba(255,2
 
 .search-toggle {
   position: absolute;
-  top: 48px;
+  top: 42px;
   left: 0;
   margin: 0;
   background: #ffffff;
