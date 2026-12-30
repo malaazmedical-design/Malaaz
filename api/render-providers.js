@@ -257,7 +257,7 @@ function buildCard(p, allProviders = []) {
 
 const profileSlug = buildProviderSlug(p, allProviders);
 const profileUrl = `/مقدم-الخدمة/${encodeURIComponent(profileSlug)}`;
-  return `<div class="prov-card">
+  return `<div class="prov-card" data-specialty="${esc(p.specialty || '')}">
   <div class="prov-card-head">
     <div class="prov-ava">${photoHtml}</div>
     <div>
@@ -1093,6 +1093,16 @@ function esc(s) {
   return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
+// Normalize Arabic specialty names for accurate matching
+function normalizeSpecialty(s) {
+  return String(s || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ة/g, 'ه')
+    .replace(/ى/g, 'ي');
+}
+
 // Dynamic search fields
 const nursingOptions = ['خدمات سريعة','إقامة 12 ساعة','إقامة 24 ساعة'];
 let specialties = [];
@@ -1100,7 +1110,7 @@ let xrayTypes = [];
 
 async function loadSpecialties() {
   if (specialties.length) return;
-  const data = await sf("providers?select=specialty,grade&status=eq.active&service_type=eq.كشف منزلي&specialty=not.is.null");
+  const data = await sf("public_providers?select=specialty,grade&status=eq.active&service_type=eq.كشف منزلي&specialty=not.is.null");
   const specs = [...new Set((data||[]).map(p=>p.specialty).filter(Boolean))].sort();
   specialties = specs;
 }
@@ -1182,12 +1192,22 @@ function clearSearch() {
 // Live filter: reads current dropdown values directly (no page reload needed)
 function liveFilter() {
   const svc = document.getElementById('s-service')?.value || '';
+  const selectedSpec = normalizeSpecialty(document.getElementById('s-spec')?.value || '');
   document.querySelectorAll('.prov-section').forEach(sec => {
     const type = sec.querySelector('.prov-grid')?.dataset.type || '';
     if (svc && type !== svc) { sec.style.display = 'none'; return; }
-    // restore all cards visibility when switching service
-    sec.querySelectorAll('.prov-card').forEach(c => c.style.display = '');
-    sec.style.display = '';
+    // Apply primary specialty filter
+    const cards = sec.querySelectorAll('.prov-card');
+let visible = 0;
+
+cards.forEach(c => {
+  const cardSpec = normalizeSpecialty(c.dataset.specialty || '');
+  const show = !selectedSpec || cardSpec === selectedSpec;
+  c.style.display = show ? '' : 'none';
+  if (show) visible++;
+});
+
+sec.style.display = visible ? '' : 'none';
   });
 }
 
@@ -1208,7 +1228,7 @@ function clientFilter() {
       const name = card.querySelector('.prov-name')?.textContent.toLowerCase() || '';
       const specEl = card.querySelector('.prov-spec')?.textContent.toLowerCase() || '';
       const show = (!q || name.includes(q) || specEl.includes(q))
-        && (!spec || specEl.includes(spec))
+        && (!spec || normalizeSpecialty(card.dataset.specialty || '') === normalizeSpecialty(spec))
         && (!grade || specEl.includes(grade));
       card.style.display = show ? '' : 'none';
       if (show) visible++;
