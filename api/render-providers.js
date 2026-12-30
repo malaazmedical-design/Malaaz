@@ -638,6 +638,7 @@ const areaDescription =
       : serviceParam === 'أشعة منزلية'
         ? radiologyAreaDescriptions[normalizedArea] || ''
         : '';
+         if (areaDescription) pageDesc = areaDescription;
 
   // Keep empty result pages out of the index
   // when the providers API failed and the result is therefore unknown.
@@ -957,6 +958,8 @@ __BOOKING_CSS__
     ? 'بتدور على تمريض منزلي؟ مع ملاذ تقدر تقارن بين الممرضين والممرضات، وتتعرف على الخدمات والأسعار، وتختار الممرض المناسب لاحتياجاتك ومنطقتك.'
  : serviceParam === 'كشف منزلي' && !areaParam && !subParam
   ? 'بتدور على دكتور في البيت؟ من خلال ملاذ تقدر تشوف دكاترة الكشف المنزلي، وتقارن بين تخصصاتهم وأسعارهم وتقييماتهم، وتختار طبيب منزلي حسب منطقتك واحتياجك، مع إمكانية الحجز في المناطق المتاحة بالقاهرة والجيزة والإسكندرية.'
+ : serviceParam === 'كشف منزلي' && areaParam && !subParam
+  ? `بتدور على دكتور في البيت في ${esc(seoAreaName)}؟ مع ملاذ تقدر تستعرض أطباء الكشف المنزلي، وتقارن بين تخصصاتهم وأسعارهم، وتختار الطبيب المناسب لاحتياجاتك.`
    : (serviceParam || subParam)
   ? ''
    : 'قارن بين الأطباء والممرضين المتاحين واحجز مع اللي يناسبك'}</p>
