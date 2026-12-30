@@ -868,7 +868,7 @@ footer{background:#161f22;padding:50px 60px 30px;border-top:1px solid rgba(255,2
   background: #ffffff;
 color: #c9a84c;
 }
-  .page-hero{padding:40px 16px 36px}
+  .page-hero{padding:24px 16px 36px}
   .search-bar{
   width:fit-content;
   margin:0 12px 0 auto;
