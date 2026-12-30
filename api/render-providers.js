@@ -798,6 +798,9 @@ nav{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-co
 .clear-btn{background:transparent;color:var(--muted);font-size:13px;font-weight:600;padding:9px 14px;border-radius:10px;border:1.5px solid var(--border);cursor:pointer;font-family:'Cairo',sans-serif;white-space:nowrap;align-self:flex-end;margin-top:16px;transition:all .2s;flex-shrink:0}
 .clear-btn:hover{border-color:var(--accent);color:var(--accent)}
 #s-dynamic{display:flex;flex:2;gap:10px;min-width:0;flex-wrap:wrap}
+.search-toggle {
+  display: none;
+}
 
 /* CONTENT */
 .prov-content{max-width:1100px;margin:48px auto;padding:0 20px}
@@ -850,15 +853,47 @@ footer{background:#161f22;padding:50px 60px 30px;border-top:1px solid rgba(255,2
   .nav-links{display:none}
   .nav-provider-btn{display:none}
   .page-hero{padding:40px 16px 36px}
-  .search-bar{margin:0 12px;border-radius:12px}
-  .search-row{flex-direction:column}
+  .search-bar{
+  width:fit-content;
+  margin:0 12px 0 auto;
+  padding:8px;
+  border-radius:12px;
+}
+  .search-row {
+  display: none;
+  flex-direction: column;
+}
+
+.search-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 10px;
+  background: var(--dark);
+  color: var(--accent);
+  font-size: 19px;
+  cursor: pointer;
+}
   #s-dynamic{flex-direction:column;width:100%}
   .search-btn{width:100%;margin-top:0}
   .prov-content{margin:28px auto}
   footer{padding:36px 20px 24px}
   .footer-top{grid-template-columns:1fr 1fr;gap:24px}
   .footer-bottom{flex-direction:column;align-items:flex-start;gap:16px}
+  .search-bar.is-open {
+  width: auto;
+  margin: 0 12px;
+  padding: 16px;
 }
+
+.search-bar.is-open .search-row {
+  display: flex;
+}
+}
+
 /* ── Booking modal styles injected at runtime ── */
 __BOOKING_CSS__
 </style>
@@ -913,6 +948,12 @@ ${areaParam && ['كشف منزلي', 'تمريض منزلي', 'أشعة منزل
 
 <!-- SEARCH BAR -->
 <div class="search-bar">
+  <button type="button" class="search-toggle" id="search-toggle"
+    onclick="toggleProviderSearch()"
+    aria-label="فتح البحث" aria-expanded="false">
+    <i class="fas fa-search"></i>
+  </button>
+
   <form class="search-row" onsubmit="doSearch(event)">
     <div class="search-field" style="min-width:160px">
       <label>الخدمة</label>
@@ -1188,6 +1229,19 @@ function doSearch(e) {
 function clearSearch() {
   location.href = '/مقدمو-الخدمة';
 }
+function toggleProviderSearch() {
+  const bar = document.querySelector('.search-bar');
+  const btn = document.getElementById('search-toggle');
+
+  const isOpen = bar.classList.toggle('is-open');
+
+  btn.innerHTML = isOpen
+    ? '<i class="fas fa-times"></i>'
+    : '<i class="fas fa-search"></i>';
+
+  btn.setAttribute('aria-expanded', String(isOpen));
+  btn.setAttribute('aria-label', isOpen ? 'إغلاق البحث' : 'فتح البحث');
+}
 
 // Live filter: reads current dropdown values directly (no page reload needed)
 function liveFilter() {
@@ -1214,7 +1268,7 @@ sec.style.display = visible ? '' : 'none';
 // Client-side filter (name/spec/grade) applied after page load from URL params
 function clientFilter() {
   const params = new URLSearchParams(location.search);
-  const q = (params.get('q')||'').toLowerCase();
+  const q = normalizeSpecialty(params.get('q') || '');
   const spec = (params.get('spec')||'').toLowerCase();
   const grade = (params.get('grade')||'').toLowerCase();
   const svc = params.get('service') || '';
@@ -1225,9 +1279,9 @@ function clientFilter() {
     const cards = sec.querySelectorAll('.prov-card');
     let visible = 0;
     cards.forEach(card => {
-      const name = card.querySelector('.prov-name')?.textContent.toLowerCase() || '';
+      const name = normalizeSpecialty(card.querySelector('.prov-name')?.textContent || '');
       const specEl = card.querySelector('.prov-spec')?.textContent.toLowerCase() || '';
-      const show = (!q || name.includes(q) || specEl.includes(q))
+      const show = (!q || name.includes(q) || normalizeSpecialty(specEl).includes(q))
         && (!spec || normalizeSpecialty(card.dataset.specialty || '') === normalizeSpecialty(spec))
         && (!grade || specEl.includes(grade));
       card.style.display = show ? '' : 'none';
