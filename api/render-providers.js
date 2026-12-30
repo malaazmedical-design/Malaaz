@@ -862,9 +862,11 @@ footer{background:#161f22;padding:50px 60px 30px;border-top:1px solid rgba(255,2
 
 .search-toggle {
   position: absolute;
-  top: 40px;
+  top: 48px;
   left: 0;
   margin: 0;
+  background: #ffffff;
+color: #c9a84c;
 }
   .page-hero{padding:40px 16px 36px}
   .search-bar{
