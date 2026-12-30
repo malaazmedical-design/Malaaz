@@ -852,6 +852,20 @@ footer{background:#161f22;padding:50px 60px 30px;border-top:1px solid rgba(255,2
   nav{padding:0 16px;height:60px}
   .nav-links{display:none}
   .nav-provider-btn{display:none}
+  .nav-right {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+}
+
+.search-toggle {
+  position: absolute;
+  top: 40px;
+  left: 0;
+  margin: 0;
+}
   .page-hero{padding:40px 16px 36px}
   .search-bar{
   width:fit-content;
@@ -916,6 +930,11 @@ __BOOKING_CSS__
     <button class="nav-provider-btn" onclick="window.open('/provider.html','_blank')">مقدم خدمة؟ سجّل هنا</button>
     <button onclick="window.open('/client.html','_blank')" title="حسابي" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.8);width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:14px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0"><i class="fas fa-user"></i></button>
     <button class="nav-cta" onclick="window.location.href='/landing.html'">احجز الآن <i class="fas fa-arrow-left" style="margin-right:5px;font-size:12px"></i></button>
+  <button type="button" class="search-toggle" id="search-toggle"
+  onclick="toggleProviderSearch()"
+  aria-label="فتح البحث" aria-expanded="false">
+  <i class="fas fa-search"></i>
+</button>
   </div>
 </nav>
 
@@ -948,12 +967,7 @@ ${areaParam && ['كشف منزلي', 'تمريض منزلي', 'أشعة منزل
 
 <!-- SEARCH BAR -->
 <div class="search-bar">
-  <button type="button" class="search-toggle" id="search-toggle"
-    onclick="toggleProviderSearch()"
-    aria-label="فتح البحث" aria-expanded="false">
-    <i class="fas fa-search"></i>
-  </button>
-
+  
   <form class="search-row" onsubmit="doSearch(event)">
     <div class="search-field" style="min-width:160px">
       <label>الخدمة</label>
