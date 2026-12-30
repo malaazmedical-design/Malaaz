@@ -870,6 +870,7 @@ color: #c9a84c;
 }
   .page-hero{padding:16px 16px 36px}
   .search-bar{
+   display: none;
   width:fit-content;
   margin:0 12px 0 auto;
   padding:8px;
@@ -898,6 +899,7 @@ color: #c9a84c;
   .footer-top{grid-template-columns:1fr 1fr;gap:24px}
   .footer-bottom{flex-direction:column;align-items:flex-start;gap:16px}
   .search-bar.is-open {
+  display: block;
   width: auto;
   margin: 0 12px;
   padding: 16px;
