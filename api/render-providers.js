@@ -1406,12 +1406,18 @@ function openProviderPage(id, name) {
   const params = new URLSearchParams(location.search);
   const svc = params.get('service');
   const sub = params.get('sub');
+  const grade = params.get('grade');
   if (svc) {
     const sel = document.getElementById('s-service');
     if (sel) sel.value = svc;
   }
   // applyFilter=true only when URL has a service param (came from a search)
   await onServiceChange(!!svc);
+  const gradeEl = document.getElementById('s-grade');
+if (gradeEl && grade) gradeEl.value = grade;
+  const pageSpec = ${JSON.stringify(specParam)};
+const specEl = document.getElementById('s-spec');
+if (specEl && pageSpec) specEl.value = pageSpec;
   if (sub) {
     const xrayEl = document.getElementById('s-xray-type');
     if (xrayEl) xrayEl.value = sub;
