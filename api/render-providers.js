@@ -1244,9 +1244,10 @@ async function onServiceChange(applyFilter = true) {
       }
     } catch(e) { /* keep empty options */ }
   }
-  if (applyFilter) liveFilter();
+   if (applyFilter) {
+    liveFilter();
+  }
 }
-
 function doSearch(e) {
   e.preventDefault();
   const area = document.getElementById('s-area').value;
