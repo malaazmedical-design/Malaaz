@@ -280,6 +280,7 @@ const profileUrl = `/مقدم-الخدمة/${encodeURIComponent(profileSlug)}`;
 module.exports = async function handler(req, res) {
   const areaParam = safeDecode(req.query.area || '').trim().replace(/-/g, ' ');
   const serviceParam = safeDecode(req.query.service || '').trim();
+  const specParam = safeDecode(req.query.spec || '').trim().replace(/-/g, ' ');
   const subParam = safeDecode(req.query.sub || '').trim();
   const today = new Date().toISOString().split('T')[0];
 
@@ -311,7 +312,11 @@ module.exports = async function handler(req, res) {
       providerServesArea(provider, areaParam)
     );
   }
-
+if (specParam) {
+  providers = (providers || []).filter(provider =>
+    normalizeArabic(provider.specialty) === normalizeArabic(specParam)
+  );
+}
   // Sub-service filter (xray type or nursing type)
   if (subParam && providers && providers.length) {
     try {
@@ -446,7 +451,9 @@ const seoAreaName = canonicalAreaName || areaParam;
 
 let pageTitle;
 
-if (serviceParam === 'كشف منزلي' && !areaParam && !subParam)
+  if (serviceParam === 'كشف منزلي' && specParam && areaParam)
+  pageTitle = `كشف منزلي ${specParam} في ${seoAreaName} | ملاذ`;
+else if (serviceParam === 'كشف منزلي' && !areaParam && !subParam)
   pageTitle = 'احجز دكتور في البيت – كشف منزلي بالقاهرة والجيزة والإسكندرية | ملاذ';
 else if (serviceParam === 'تمريض منزلي' && !areaParam && !subParam)
   pageTitle = 'احجز تمريض منزلي في القاهرة والجيزة والإسكندرية | ملاذ';
@@ -469,7 +476,9 @@ else
   
 let pageDesc;
 
-if (subParam && areaParam)
+if (serviceParam === 'كشف منزلي' && specParam && areaParam)
+  pageDesc = `بتدور على دكتور ${specParam} للكشف المنزلي في ${seoAreaName}؟ من خلال ملاذ تقدر تتعرف على أطباء ${specParam} المتاحين، وتقارن بين التقييمات والأسعار، وتختار الطبيب المناسب لاحتياجك قبل الحجز.`;
+else if (subParam && areaParam)
   pageDesc = `استعرض ${serviceLabel} في ${seoAreaName}${countLabel} عبر ملاذ. راجع بيانات مقدمي الخدمة وتفاصيل الخدمة والأسعار المعروضة قبل إرسال طلب الحجز.`;
 else if (subParam)
   pageDesc = `استعرض ${serviceLabel} في ${coverageCities}${countLabel} عبر ملاذ. راجع بيانات مقدمي الخدمة وتفاصيل الخدمة والأسعار المعروضة قبل الحجز.`;
@@ -501,10 +510,14 @@ else
 
   const areaSlug = (name) =>
     encodeURIComponent(String(name).trim().replace(/\s+/g, '-'));
-
+const specSlug = (name) =>
+  encodeURIComponent(String(name).trim().replace(/\s+/g, '-'));
+  
   let canonicalUrl;
 
-  if (serviceSlug && canonicalAreaName) {
+  if (serviceParam === 'كشف منزلي' && specParam && canonicalAreaName) {
+  canonicalUrl = `${BASE_URL}/كشف-منزلي/${specSlug(specParam)}/${areaSlug(canonicalAreaName)}`;
+} else if (serviceSlug && canonicalAreaName) {
     canonicalUrl = `${BASE_URL}/${serviceSlug}/${areaSlug(canonicalAreaName)}`;
   } else if (serviceSlug) {
     canonicalUrl = `${BASE_URL}/${serviceSlug}`;
@@ -517,6 +530,8 @@ let h1Text;
 
 if (serviceParam === 'كشف منزلي' && !areaParam && !subParam) {
   h1Text = 'احجز دكتور في البيت بسهولة';
+} else if (serviceParam === 'كشف منزلي' && specParam && areaParam) {
+  h1Text = `كشف منزلي ${esc(specParam)} في ${esc(areaParam)}`;
 } else if (subParam && areaParam) {
   h1Text = `${serviceLabel} في ${esc(areaParam)}`;
 } else if (subParam) {
@@ -698,9 +713,15 @@ const areaDescription =
       "name": "مقدمو الخدمة",
       "item": BASE_URL + "/مقدمو-الخدمة"
     }]),
+    ...(specParam && serviceParam === 'كشف منزلي' && areaParam ? [{
+  "@type": "ListItem",
+  "position": 3,
+  "name": specParam,
+  "item": `${BASE_URL}/كشف-منزلي`
+     }] : []),
     ...(areaParam ? [{
       "@type": "ListItem",
-      "position": 3,
+      "position": specParam && serviceParam === 'كشف منزلي' ? 4 : 3,
       "name": seoAreaName,
       "item": canonicalUrl
     }] : [])
