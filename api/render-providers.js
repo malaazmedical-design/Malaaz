@@ -982,11 +982,13 @@ __BOOKING_CSS__
   <div class="breadcrumb">
     <a href="/">الرئيسية</a>
     <span class="sep">/</span>
-    <span>${(areaParam || subParam)
-  ? `<a href="${serviceParam === 'كشف منزلي' ? '/كشف-منزلي' : serviceParam === 'تمريض منزلي' ? '/تمريض-منزلي' : serviceParam === 'أشعة منزلية' ? '/أشعة-منزلية' : '/مقدمو-الخدمة'}">${esc(serviceParam || 'مقدمو الخدمة')}</a>`
-  : esc(serviceParam || 'مقدمو الخدمة')}</span>
+    <span>
+    ${serviceParam
+  ? `<a href="${serviceParam === 'كشف منزلي' ? '/كشف-منزلي' : serviceParam === 'تمريض منزلي' ? '/تمريض-منزلي' : serviceParam === 'أشعة منزلية' ? '/أشعة-منزلية' : '/مقدمو-الخدمة'}">${esc(serviceParam)}</a>`
+  : `<a href="/مقدمو-الخدمة">مقدمو الخدمة</a>`}
+  </span>
     ${subParam ? `<span class="sep">/</span><span>${esc(subParam)}</span>` : ''}
-    ${specParam && serviceParam === 'كشف منزلي' ? `<span class="sep">/</span><a href="/كشف-منزلي/${encodeURIComponent(specSlug(specParam))}">${esc(specParam)}</a>` : ''}
+    ${specParam && serviceParam === 'كشف منزلي' ? `<span class="sep">/</span><a href="/كشف-منزلي/${specSlug(specParam)}">${esc(specParam)}</a>` : ''}
     ${areaParam ? `<span class="sep">/</span><span>${esc(areaParam)}</span>` : ''}
   </div>
   <div class="page-tag">فريقنا الطبي</div>
