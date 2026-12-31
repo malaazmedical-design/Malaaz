@@ -971,6 +971,7 @@ __BOOKING_CSS__
   ? `<a href="${serviceParam === 'كشف منزلي' ? '/كشف-منزلي' : serviceParam === 'تمريض منزلي' ? '/تمريض-منزلي' : serviceParam === 'أشعة منزلية' ? '/أشعة-منزلية' : '/مقدمو-الخدمة'}">${esc(serviceParam || 'مقدمو الخدمة')}</a>`
   : esc(serviceParam || 'مقدمو الخدمة')}</span>
     ${subParam ? `<span class="sep">/</span><span>${esc(subParam)}</span>` : ''}
+    ${specParam && serviceParam === 'كشف منزلي' && areaParam ? `<span class="sep">/</span><span>${esc(specParam)}</span>` : ''}
     ${areaParam ? `<span class="sep">/</span><span>${esc(areaParam)}</span>` : ''}
   </div>
   <div class="page-tag">فريقنا الطبي</div>
