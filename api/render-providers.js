@@ -645,7 +645,7 @@ if (serviceParam === 'كشف منزلي' && !areaParam && !subParam) {
   };
  const normalizedArea = normalizeArabic(seoAreaName);
 
-const areaDescription =
+let areaDescription =
   serviceParam === 'كشف منزلي'
     ? areaDescriptions[normalizedArea] || ''
     : serviceParam === 'تمريض منزلي'
@@ -653,6 +653,13 @@ const areaDescription =
       : serviceParam === 'أشعة منزلية'
         ? radiologyAreaDescriptions[normalizedArea] || ''
         : '';
+  if (areaDescription && serviceParam === 'كشف منزلي' && specParam) {
+  if (areaDescription.includes('دكتور')) {
+    areaDescription = areaDescription.replace('دكتور', `دكتور ${specParam}`);
+  } else if (areaDescription.includes('طبيب')) {
+    areaDescription = areaDescription.replace('طبيب', `طبيب ${specParam}`);
+  }
+}
          if (areaDescription) pageDesc = areaDescription;
 
   // Keep empty result pages out of the index
