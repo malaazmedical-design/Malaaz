@@ -1404,8 +1404,8 @@ function openProviderPage(id, name) {
 // Init — restore select state from URL then trigger dynamic fields
 (async function() {
   const params = new URLSearchParams(location.search);
-  const svc = params.get('service');
-  const sub = params.get('sub');
+const svc = params.get('service') || ${JSON.stringify(serviceParam)};
+const sub = params.get('sub');
   const grade = params.get('grade');
   if (svc) {
     const sel = document.getElementById('s-service');
