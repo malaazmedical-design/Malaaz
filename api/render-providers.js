@@ -288,7 +288,7 @@ module.exports = async function handler(req, res) {
   // Area matching is done locally using exact normalized area tokens.
   const buildProvidersQuery = () => {
     let q = `public_providers?select=*&status=eq.active`;
-    if (serviceParam) q += `&service_type=eq.${encodeURIComponent(serviceParam)}`;
+    q += `&service_type=in.(كشف%20منزلي,تمريض%20منزلي,أشعة%20منزلية)`;
     q += `&order=is_available.desc,name.asc`;
     return q;
   };
