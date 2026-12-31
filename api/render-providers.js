@@ -453,6 +453,8 @@ let pageTitle;
 
   if (serviceParam === 'كشف منزلي' && specParam && areaParam)
   pageTitle = `كشف منزلي ${specParam} في ${seoAreaName} | ملاذ`;
+    else if (serviceParam === 'كشف منزلي' && specParam && !areaParam)
+  pageTitle = `أطباء ${specParam} للكشف المنزلي في القاهرة والجيزة والإسكندرية | ملاذ`;
 else if (serviceParam === 'كشف منزلي' && !areaParam && !subParam)
   pageTitle = 'احجز دكتور في البيت – كشف منزلي بالقاهرة والجيزة والإسكندرية | ملاذ';
 else if (serviceParam === 'تمريض منزلي' && !areaParam && !subParam)
@@ -478,6 +480,8 @@ let pageDesc;
 
 if (serviceParam === 'كشف منزلي' && specParam && areaParam)
   pageDesc = `بتدور على دكتور ${specParam} للكشف المنزلي في ${seoAreaName}؟ من خلال ملاذ تقدر تتعرف على أطباء ${specParam} المتاحين، وتقارن بين التقييمات والأسعار، وتختار الطبيب المناسب لاحتياجك قبل الحجز.`;
+else if (serviceParam === 'كشف منزلي' && specParam && !areaParam)
+  pageDesc = `بتدور على دكتور باطنة في البيت؟ مع ملاذ تقدر تستعرض أطباء الباطنة للكشف المنزلي في القاهرة والجيزة والإسكندرية، وتقارن بين التقييمات والأسعار قبل الحجز.`;
 else if (subParam && areaParam)
   pageDesc = `استعرض ${serviceLabel} في ${seoAreaName}${countLabel} عبر ملاذ. راجع بيانات مقدمي الخدمة وتفاصيل الخدمة والأسعار المعروضة قبل إرسال طلب الحجز.`;
 else if (subParam)
@@ -517,6 +521,8 @@ const specSlug = (name) =>
 
   if (serviceParam === 'كشف منزلي' && specParam && canonicalAreaName) {
   canonicalUrl = `${BASE_URL}/كشف-منزلي/${specSlug(specParam)}/${areaSlug(canonicalAreaName)}`;
+    } else if (serviceParam === 'كشف منزلي' && specParam && !canonicalAreaName) {
+  canonicalUrl = `${BASE_URL}/كشف-منزلي/${specSlug(specParam)}`;
 } else if (serviceSlug && canonicalAreaName) {
     canonicalUrl = `${BASE_URL}/${serviceSlug}/${areaSlug(canonicalAreaName)}`;
   } else if (serviceSlug) {
@@ -527,8 +533,10 @@ const specSlug = (name) =>
 
   // Build visible H1 based on the selected service and area.
 let h1Text;
-
-if (serviceParam === 'كشف منزلي' && !areaParam && !subParam) {
+  
+if (serviceParam === 'كشف منزلي' && specParam && !areaParam) {
+  h1Text = `أطباء ${esc(specParam)} للكشف المنزلي`;
+} else if (serviceParam === 'كشف منزلي' && !areaParam && !subParam) {
   h1Text = 'احجز دكتور في البيت بسهولة';
 } else if (serviceParam === 'كشف منزلي' && specParam && areaParam) {
   h1Text = `كشف منزلي ${esc(specParam)} في ${esc(areaParam)}`;
@@ -720,11 +728,11 @@ let areaDescription =
       "name": "مقدمو الخدمة",
       "item": BASE_URL + "/مقدمو-الخدمة"
     }]),
-    ...(specParam && serviceParam === 'كشف منزلي' && areaParam ? [{
+    ...(specParam && serviceParam === 'كشف منزلي' ? [{
   "@type": "ListItem",
   "position": 3,
   "name": specParam,
-  "item": `${BASE_URL}/كشف-منزلي`
+  "item": `${BASE_URL}/كشف-منزلي/${specSlug(specParam)}`
      }] : []),
     ...(areaParam ? [{
       "@type": "ListItem",
