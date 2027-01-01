@@ -38,12 +38,8 @@
   "destination": "/api/render-providers?service=%D9%83%D8%B4%D9%81+%D9%85%D9%86%D8%B2%D9%84%D9%8A&spec=:spec&area=:area"
     },
     {
-  "source": "/%D9%83%D8%B4%D9%81-%D9%85%D9%86%D8%B2%D9%84%D9%8A/:spec",
-  "destination": "/api/render-providers?service=%D9%83%D8%B4%D9%81+%D9%85%D9%86%D8%B2%D9%84%D9%8A&spec=:spec"
-    },
-    {
-      "source": "/%D9%83%D8%B4%D9%81-%D9%85%D9%86%D8%B2%D9%84%D9%8A/:area",
-      "destination": "/api/render-providers?service=%D9%83%D8%B4%D9%81+%D9%85%D9%86%D8%B2%D9%84%D9%8A&area=:area"
+  "source": "/%D9%83%D8%B4%D9%81-%D9%85%D9%86%D8%B2%D9%84%D9%8A/:segment",
+  "destination": "/api/render-providers?service=%D9%83%D8%B4%D9%81+%D9%85%D9%86%D8%B2%D9%84%D9%8A&segment=:segment"
     },
     {
       "source": "/%D9%83%D8%B4%D9%81-%D9%85%D9%86%D8%B2%D9%84%D9%8A",
