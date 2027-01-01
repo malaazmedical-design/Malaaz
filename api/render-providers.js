@@ -1300,11 +1300,19 @@ function doSearch(e) {
     : svc === 'تمريض منزلي' ? 'تمريض-منزلي'
     : svc === 'أشعة منزلية' ? 'أشعة-منزلية' : '';
 
-  // Clean URL for main services (no extra filters)
-  if (svcSlug && !name && !spec && !grade && !xrayType && !nursingType) {
-    location.href = areaSlug ? '/' + svcSlug + '/' + areaSlug : '/' + svcSlug;
+  // Clean URLs for supported service and specialty pages
+if (svcSlug && !name && !grade && !xrayType && !nursingType) {
+  if (svc === 'كشف منزلي' && spec) {
+    location.href = '/كشف-منزلي/' + encodeURIComponent(spec.replace(/\s+/g, '-')) +
+      (areaSlug ? '/' + encodeURIComponent(areaSlug) : '');
     return;
   }
+
+  if (!spec) {
+    location.href = areaSlug ? '/' + svcSlug + '/' + encodeURIComponent(areaSlug) : '/' + svcSlug;
+    return;
+  }
+}
 
   // Fallback: query params for sub-specialties / extra filters
   const base = '/مقدمو-الخدمة';
