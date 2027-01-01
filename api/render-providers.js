@@ -995,7 +995,7 @@ __BOOKING_CSS__
   </span>
     ${subParam ? `<span class="sep">/</span><span>${esc(subParam)}</span>` : ''}
     ${specParam && serviceParam === 'كشف منزلي' ? `<span class="sep">/</span><a href="/كشف-منزلي/${specSlug(specParam)}">${esc(specParam)}</a>` : ''}
-    ${areaParam ? `<span class="sep">/</span><a href="${serviceSlug ? '/' + serviceSlug : '/مقدمو-الخدمة'}/${areaSlug(seoAreaName)}">${esc(seoAreaName)}</a>` : ''}
+    ${areaParam ? `<span class="sep">/</span><span>${esc(areaParam)}</span>` : ''}
   </div>
   <div class="page-tag">فريقنا الطبي</div>
   <h1 class="page-title">${h1Text}</h1>
