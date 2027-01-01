@@ -1016,8 +1016,8 @@ __BOOKING_CSS__
     ${specParam && serviceParam === 'كشف منزلي' ? `<span class="sep">/</span><a href="/كشف-منزلي/${specSlug(specParam)}">${esc(specParam)}</a>` : ''}
     ${areaParam ? `<span class="sep">/</span><a href="${serviceSlug ? '/' + serviceSlug : '/مقدمو-الخدمة'}/${areaSlug(seoAreaName)}">${esc(seoAreaName)}</a>` : ''}
   </div>
-  <div class="page-tag">فريقنا الطبي</div>
-  <h1 class="page-title">${h1Text}</h1>
+  <div class="page-tag">${!serviceParam && !subParam && !areaParam ? 'اختار دكتورك بنفسك' : 'فريقنا الطبي'}</div>
+  <h1 class="page-title">${!serviceParam && !subParam && !areaParam ? 'كشف منزلي وتمريض منزلي وأشعة منزلية' : h1Text}</h1>
 <p class="page-sub">${serviceParam === 'تمريض منزلي' && !areaParam && !subParam
     ? 'بتدور على تمريض منزلي؟ مع ملاذ تقدر تقارن بين الممرضين والممرضات، وتتعرف على الخدمات والأسعار، وتختار الممرض المناسب لاحتياجاتك ومنطقتك.'
  : serviceParam === 'كشف منزلي' && specParam && !areaParam && !subParam
@@ -1034,7 +1034,7 @@ __BOOKING_CSS__
   ? `بتدور على أشعة منزلية في ${esc(seoAreaName)}؟ مع ملاذ تقدر تستعرض خدمات الأشعة المتاحة، وتقارن بين الخيارات والأسعار، وتختار الخدمة المناسبة لاحتياجاتك.`
    : (serviceParam || subParam)
   ? ''
-   : 'قارن بين الأطباء والممرضين المتاحين واحجز مع اللي يناسبك'}</p>
+   : 'اكتشف الأطباء والممرضين ومقدمي الأشعة المنزلية، وقارن الأسعار والتقييمات قبل الحجز، واحجز الخدمة المناسبة ليك بسهولة في القاهرة والجيزة والإسكندرية.'}</p>
 ${areaParam && ['كشف منزلي', 'تمريض منزلي', 'أشعة منزلية'].includes(serviceParam) && !subParam && areaDescription ? `
 <p style="max-width:760px;margin:18px auto 0;color:rgba(255,255,255,.7);font-size:14px;line-height:2;position:relative">
   ${esc(areaDescription)}
