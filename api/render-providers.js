@@ -687,11 +687,16 @@ let areaDescription =
   "@type": "Service",
   "name": serviceLabel,
   "serviceType": serviceLabel,
-  "areaServed": [
-    { "@type": "City", "name": "القاهرة" },
-    { "@type": "City", "name": "الجيزة" },
-    { "@type": "City", "name": "الإسكندرية" }
-  ]
+  "areaServed": areaParam
+  ? {
+      "@type": "Place",
+      "name": canonicalAreaName
+    }
+  : [
+      { "@type": "City", "name": "القاهرة" },
+      { "@type": "City", "name": "الجيزة" },
+      { "@type": "City", "name": "الإسكندرية" }
+    ]
 } : undefined,
     "url": canonicalUrl,
     "inLanguage": "ar-EG",
@@ -705,7 +710,8 @@ let areaDescription =
         "@type": "ListItem",
         "position": index + 1,
         "name": provider.name,
-        "description": [provider.service_type, provider.specialty, provider.grade].filter(Boolean).join(' — ')
+"url": `${BASE_URL}/مقدم-الخدمة/${encodeURIComponent(buildProviderSlug(provider, providers))}`,
+"description": [provider.service_type, provider.specialty, provider.grade].filter(Boolean).join(' — ')
       }))
     },
     "breadcrumb": {
