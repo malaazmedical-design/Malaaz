@@ -1106,7 +1106,7 @@ ${(() => {
       normalizeArabic(a.name) !== currentAreaKey
     );
 
-  const aChips = (arr) => arr.map(a=>'<a href="/' + serviceSlug + '/' + areaSlug(a.name) + '" style="' + chipStyle + '">' + esc(a.name) + '</a>').join('');
+  const aChips = (arr) => arr.map(a=>'<a href="' + (specParam && serviceParam === 'كشف منزلي' ? '/كشف-منزلي/' + specSlug(specParam) + '/' + areaSlug(a.name) : '/' + serviceSlug + '/' + areaSlug(a.name)) + '" style="' + chipStyle + '">' + esc(a.name) + '</a>').join('');
 
   const renderGroup = (list, id, label) => {
     if (!list.length) return '';
