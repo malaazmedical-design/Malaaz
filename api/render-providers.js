@@ -278,9 +278,10 @@ const profileUrl = `/مقدم-الخدمة/${encodeURIComponent(profileSlug)}`;
 }
 
 module.exports = async function handler(req, res) {
-  const areaParam = safeDecode(req.query.area || '').trim().replace(/-/g, ' ');
+  let areaParam = safeDecode(req.query.area || '').trim().replace(/-/g, ' ');
   const serviceParam = safeDecode(req.query.service || '').trim();
-  const specParam = safeDecode(req.query.spec || '').trim().replace(/-/g, ' ');
+  let specParam = safeDecode(req.query.spec || '').trim().replace(/-/g, ' ');
+  const segmentParam = safeDecode(req.query.segment || '').trim().replace(/-/g, ' ');
   const subParam = safeDecode(req.query.sub || '').trim();
   const today = new Date().toISOString().split('T')[0];
 
@@ -305,6 +306,24 @@ module.exports = async function handler(req, res) {
   ]);
   let providers = providerResult.data || [];
   const providerQuerySucceeded = providerResult.ok;
+  // Identify whether the single URL segment is a specialty or an area.
+if (segmentParam) {
+  const isArea = (areas || []).some(a =>
+    normalizeArabic(a.name) === normalizeArabic(segmentParam)
+  );
+
+  const isSpecialty = (doctorSubs || []).some(s =>
+    normalizeArabic(s.name) === normalizeArabic(segmentParam)
+  );
+
+  if (isArea) {
+    areaParam = segmentParam;
+    specParam = '';
+  } else if (isSpecialty) {
+    specParam = segmentParam;
+    areaParam = '';
+  }
+}
 
   // Exact area filtering: provider must have selected this area as a separate area token.
   if (areaParam) {
