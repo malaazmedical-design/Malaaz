@@ -229,7 +229,8 @@
   function extractEntities(msg) {
     const m = msg;
     const out = { service: null, specialty: null, area: null, rawArea: null };
-
+     if (/استشارة\s*أونلاين|استشاره\s*اونلاين|كشف\s*اونلاين|طبيب\s*اونلاين/.test(m))
+  return out;
     // خدمة
     if (/باطن|أطفال|اطفال|قلب|جلد|عظام|نساء|مخ|أعصاب|اعصاب|جراح|عيون|صدر|كلى|نفس|دكتور|طبيب|استشار/.test(m))
       out.service = 'كشف منزلي';
@@ -368,7 +369,11 @@
           `\n\nعايز تعرف أكتر عن خدمة؟`,
         chips: ['🩺 كشف منزلي','👩‍⚕️ تمريض منزلي','🔬 أشعة منزلية'],
       },
-
+       /* ── الاستشارة الأونلاين ── */
+       online_consultation: {
+      text: `📱 <b>الاستشارة الطبية أونلاين</b>\n\nتقدر تستشير طبيبك أونلاين من خلال تطبيق ملاذ للموبايل فقط.\n\n📲 حمّل التطبيق واختار التخصص والطبيب المناسب ليك.\n\n⚠️ الاستشارة الأونلاين غير متاحة للحجز من خلال الموقع.`,
+      chips: ['🩺 كشف منزلي','📋 خدماتنا','📞 تواصل معنا'],
+      },
       /* ── كشف منزلي ── */
       kashf: {
         text: `🩺 <b>الكشف المنزلي</b>\n\n${s['كشف منزلي'].desc}\n\n` +
@@ -518,6 +523,9 @@ text: `📍 <b>مناطق التغطية:</b>\n\n${mizoAreas.length ? (() => {
   function detectIntent(msg) {
     if (CHIP_MAP[msg]) return CHIP_MAP[msg];
     const m = msg.toLowerCase();
+
+     if (/استشارة\s*أونلاين|استشاره\s*اونلاين|كشف\s*اونلاين|طبيب\s*اونلاين/.test(m))
+  return 'online_consultation';
 
     const greet = ['أهل','مرحب','هاي','hi ','hello','السلام','صباح','مساء'];
     if (greet.some(g => m.includes(g))) return 'greeting';
