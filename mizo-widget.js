@@ -527,7 +527,7 @@ text: `📍 <b>مناطق التغطية:</b>\n\n${mizoAreas.length ? (() => {
     .replace(/[ًٌٍَُِّْـ]/g, '')
     .replace(/\s+/g, ' ');
 
-  const consultation = /استشار|استشاره|اونلاين|online|عن بعد|ريموت|فيديو|video|شات|chat|مكالمه|تطبيق|موبايل/;
+  const consultation = /استشاره|اونلاين|online|عن بعد|ريموت|فيديو|video|شات|chat|مكالمه/;
   const talkingToDoctor = /اكلم دكتور|اكلم طبيب|اتكلم مع دكتور|اتواصل مع طبيب/;
 
   return consultation.test(m) || talkingToDoctor.test(m);
