@@ -81,7 +81,7 @@
         data.forEach(r => { (byService[r.service_name] = byService[r.service_name] || []).push(r); });
 
         // كشف منزلي: أخصائي / استشاري — مجمّعين من كل التخصصات
-        const kashfRows = byService['كشف منزلي'] || [];
+        const kashfRows = (byService['كشف منزلي'] || [])   .filter(r => r.name !== 'استشارة أونلاين');
         if (kashfRows.length) {
           const specMin = kashfRows.map(r => Number(r.price_min_specialist)).filter(n => !isNaN(n));
           const specMax = kashfRows.map(r => Number(r.price_max_specialist)).filter(n => !isNaN(n));
