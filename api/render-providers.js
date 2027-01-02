@@ -306,6 +306,11 @@ module.exports = async function handler(req, res) {
   ]);
   let providers = providerResult.data || [];
   const providerQuerySucceeded = providerResult.ok;
+  if (serviceParam) {
+  providers = providers.filter(provider =>
+    normalizeArabic(provider.service_type) === normalizeArabic(serviceParam)
+  );
+}
   // Identify whether the single URL segment is a specialty or an area.
 if (segmentParam) {
   const isArea = (areas || []).some(a =>
@@ -515,6 +520,8 @@ else if (serviceParam === 'كشف منزلي' && !areaParam && !subParam)
   pageDesc = 'احجز دكتور في البيت بسهولة مع ملاذ. قارن بين مقدمي خدمة الكشف المنزلي، واختر الطبيب المناسب حسب التخصص والسعر والمنطقة في القاهرة والجيزة والإسكندرية.';
 else if (serviceParam === 'تمريض منزلي' && !areaParam && !subParam)
   pageDesc = 'بتدور على ممرض أو ممرضة في البيت؟ مع ملاذ تقدر تقارن بين مقدمي خدمات التمريض المنزلي، وتتعرف على الأسعار والخدمات المتاحة، وتطلب زيارة تمريض منزلي في منطقتك.';
+else if (serviceParam === 'أشعة منزلية' && !areaParam && !subParam)
+  pageDesc = 'بتدور على أشعة منزلية؟ مع ملاذ تقدر تشوف مراكز الأشعة المنزلية، وتقارن بين أنواع الأشعة والأسعار والتقييمات، وتختار الخدمة المناسبة ليك في القاهرة والجيزة والإسكندرية.';
 else if (serviceParam)
   pageDesc = `استعرض ${serviceLabel} في ${coverageCities}${countLabel} عبر ملاذ، وراجع بيانات مقدمي الخدمة وتفاصيل الخدمات المتاحة.`;
 else if (areaParam)
