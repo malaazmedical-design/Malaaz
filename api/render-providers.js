@@ -1482,6 +1482,7 @@ if (specEl && pageSpec) specEl.value = pageSpec;
   clientFilter();
 })();
 </script>
+<script src="/mizo-widget.js"></script>
 </body>
 </html>`;
 
