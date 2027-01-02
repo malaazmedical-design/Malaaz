@@ -109,6 +109,34 @@
     } catch (e) {}
   }
   loadLivePrices();
+     /* ── جلب مناطق التغطية من قاعدة البيانات ── */
+  let mizoAreas = [];
+
+  function loadLiveAreas() {
+    try {
+      if (typeof sb === 'undefined' || !sb || !sb.from) return;
+
+      Promise.all([
+        sb.from('coverage_areas').select('name,city').eq('is_active', true),
+        sb.from('governorates').select('name,is_active')
+      ]).then(([areasRes, govRes]) => {
+        if (areasRes.error || govRes.error || !areasRes.data) return;
+
+        const disabledGovs = new Set(
+          (govRes.data || [])
+            .filter(g => g.is_active === false)
+            .map(g => g.name)
+        );
+
+        mizoAreas = areasRes.data.filter(
+          a => !disabledGovs.has(a.city)
+        );
+      }).catch(() => {});
+    } catch (e) {}
+  }
+
+  loadLiveAreas();
+  setInterval(loadLiveAreas, 5 * 60 * 1000);
   // إعادة التحميل لو الإدمن غيّر الأسعار وميزو لسه مفتوح من زمان
   setInterval(loadLivePrices, 5 * 60 * 1000);
 
@@ -216,7 +244,7 @@
     }
 
     // منطقة — مطابقة مع قائمة التغطية
-    const knownAreas = [...(DATA.areas.cairo || []), ...(DATA.areas.giza || [])];
+    const knownAreas = mizoAreas.length   ? mizoAreas.map(a => a.name)   : [...(DATA.areas.cairo || []), ...(DATA.areas.giza || [])];
     for (const area of knownAreas) {
       if (m.includes(area)) { out.area = area; break; }
     }
@@ -400,8 +428,18 @@
 
       /* ── مناطق التغطية ── */
       areas: {
-        text: `📍 <b>مناطق التغطية:</b>\n\n🏙️ <b>القاهرة:</b>\n${a.cairo.join(' · ')}\n\n🌆 <b>الجيزة:</b>\n${a.giza.join(' · ')}\n\nتقدر تتأكد من منطقتك وقت الحجز 😊`,
-        chips: ['🏥 احجز الآن','⏱️ وقت الوصول'],
+text: `📍 <b>مناطق التغطية:</b>\n\n${mizoAreas.length ? (() => {
+  const grouped = {};
+  mizoAreas.forEach(a => {
+    if (!grouped[a.city]) grouped[a.city] = [];
+    grouped[a.city].push(a.name);
+  });
+
+  return Object.keys(grouped).sort().map(city => {
+    const icon = city.includes('الإسكندرية') ? '🌊' : city.includes('الجيزة') ? '🌆' : '🏙️';
+    return `${icon} <b>${city}:</b>\n${grouped[city].join(' · ')}`;
+  }).join('\n\n');
+})() : `🏙️ <b>القاهرة:</b>\n${a.cairo.join(' · ')}\n\n🌆 <b>الجيزة:</b>\n${a.giza.join(' · ')}`}\n\nتقدر تتأكد من منطقتك وقت الحجز 😊`,        chips: ['🏥 احجز الآن','⏱️ وقت الوصول'],
       },
 
       /* ── وقت الوصول ── */
