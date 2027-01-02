@@ -229,8 +229,7 @@
   function extractEntities(msg) {
     const m = msg;
     const out = { service: null, specialty: null, area: null, rawArea: null };
-     if (/استشارة\s*أونلاين|استشاره\s*اونلاين|كشف\s*اونلاين|طبيب\s*اونلاين/.test(m))
-  return out;
+     if (isOnlineConsultation(m)) return out;
     // خدمة
     if (/باطن|أطفال|اطفال|قلب|جلد|عظام|نساء|مخ|أعصاب|اعصاب|جراح|عيون|صدر|كلى|نفس|دكتور|طبيب|استشار/.test(m))
       out.service = 'كشف منزلي';
@@ -520,11 +519,25 @@ text: `📍 <b>مناطق التغطية:</b>\n\n${mizoAreas.length ? (() => {
     '🔬 احجز أشعة'        : 'book_xray',
   };
 
+   function isOnlineConsultation(msg) {
+  const m = String(msg || '')
+    .toLowerCase()
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ة/g, 'ه')
+    .replace(/[ًٌٍَُِّْـ]/g, '')
+    .replace(/\s+/g, ' ');
+
+  const consultation = /استشار|استشاره|اونلاين|online|عن بعد|ريموت|فيديو|video|شات|chat|مكالمه|تطبيق|موبايل/;
+  const talkingToDoctor = /اكلم دكتور|اكلم طبيب|اتكلم مع دكتور|اتواصل مع طبيب/;
+
+  return consultation.test(m) || talkingToDoctor.test(m);
+}
+
   function detectIntent(msg) {
     if (CHIP_MAP[msg]) return CHIP_MAP[msg];
     const m = msg.toLowerCase();
 
-     if (/استشارة\s*أونلاين|استشاره\s*اونلاين|كشف\s*اونلاين|طبيب\s*اونلاين/.test(m))
+     if (isOnlineConsultation(msg))
   return 'online_consultation';
 
     const greet = ['أهل','مرحب','هاي','hi ','hello','السلام','صباح','مساء'];
